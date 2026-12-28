@@ -20,6 +20,8 @@ PILLAR_NAMESPACE = {
     "P7": "he_africa_americas",
     "XF": "he_figures", "XA": "he_asia_exp", "XE": "he_europe_exp",
     "XM": "he_easteu_mena_exp", "XG": "he_global_amaf_exp",
+    "V1E": "he_v110_early", "V1S": "he_v110_sandbox",
+    "V1C": "he_v110_chains", "V1F": "he_v110_figures",
 }
 
 # 11 clean Civilization / Theme categories (key, zh, en)
@@ -325,6 +327,28 @@ def _classify_pack(pillar: str, filename: str, ts: dict) -> str:
         return "east_europe"
     if pillar == "XG":
         return "africa_americas"
+    if pillar == "V1F":
+        return "figures"
+    if pillar == "V1C":
+        return "world_era"
+    if pillar == "V1E":
+        if any(x in sph for x in ("sinosphere", "han_chinese")) or any(x in lin for x in ("china", "korean", "japanese", "ryukyu", "manchu", "mongol", "tibetan")):
+            return "east_asia"
+        if any(x in sph for x in ("indian", "southeast", "deccan", "theravada", "maritime_muslim")) or any(x in lin for x in ("delhi", "vijayanagara", "mughal", "maratha", "siamese", "majapahit", "burmese", "khmer", "malacca", "bengali", "gujarati", "rajput", "aceh", "vietnamese", "malay")):
+            return "south_se_asia"
+        if any(x in sph for x in ("islamic", "andalus", "maghreb", "anatolia", "persianate", "caucasus_muslim")) or any(x in lin for x in ("ottoman", "granadan", "egyptian", "persian", "timurid", "moroccan", "omani", "maghrebi")):
+            return "islamic"
+        if any(x in sph for x in ("africa", "americas", "mesoamerica", "andean", "horn_of_africa", "swahili", "sahel")) or any(x in lin for x in ("swahili", "ethiopian", "mali", "songhai", "kongo", "hausa", "aztec", "inca", "maya", "usa", "latin_america")):
+            return "africa_americas"
+        if any(x in sph for x in ("east_slavic", "balkans", "caucasus_christian")) or any(x in lin for x in ("lithuanian", "polish", "wallachian", "muscovite", "russian", "novgorodian", "ruthenian", "byzantine", "hungarian")):
+            return "east_europe"
+        if any(x in sph for x in ("germanic", "hre", "nordic", "italian", "central_east_europe")) or any(x in lin for x in ("teutonic", "bavarian", "milanese", "norwegian", "swiss", "austrian", "prussian", "swedish", "danish", "venetian", "florentine", "papal", "bohemian")):
+            return "central_north"
+        return "west_europe"
+    if pillar == "V1S":
+        if ts.get("hook") == "on_new_country_formed" or lin or any(x in (ts.get("extra_trigger_script") or "") for x in ("owns = location:", "has_or_had_tag")):
+            return "world_era"
+        return "world_life"
     return "world_life"
 
 
@@ -536,7 +560,7 @@ def build_eu5_events(
                 return GENERIC_NOUNS["culture"].get(lang, "our culture")
             if tok.startswith("ROOT.GetCountry.Custom("):
                 return GENERIC_NOUNS["realm"].get(lang, "our realm")
-            if tok in ("target_character.GetName", "target_character.GetNameWithNoTooltip"):
+            if tok in ("target_character.GetName", "target_character.GetNameWithNoTooltip", "he_char.GetName", "he_char.GetNameWithNoTooltip"):
                 cid = ctx.get("char_id")
                 if cid and ("character", cid) in entry_names:
                     return make_link_or_text("character", cid, lang, allow_links)
@@ -546,7 +570,7 @@ def build_eu5_events(
                     or GENERIC_NOUNS["ruler"].get(lang, "the figure")
                 )
             for pk, pmap in PRONOUNS.items():
-                if tok == f"target_character.{pk}":
+                if tok in (f"target_character.{pk}", f"he_char.{pk}"):
                     return pmap.get(lang, pmap["en"])
             if tok == "target_location.GetName":
                 loc_id = ctx.get("loc_id")
@@ -566,10 +590,40 @@ def build_eu5_events(
     seen_ids = set()
     bracket_leaks = 0
 
+    loaded_docs = []
+    ev_by_id = {}
+    parent_of = {}
     for fp in sorted(glob.glob(os.path.join(data_dir, "events", "*.json"))):
         fname = os.path.basename(fp)
         doc = json.load(open(fp, encoding="utf-8"))
         file_pillar = doc.get("pillar")
+        loaded_docs.append((fname, file_pillar, doc))
+        for ev in doc.get("events") or []:
+            pillar = ev.get("pillar") or file_pillar
+            ns = PILLAR_NAMESPACE[pillar]
+            eid = f"{ns}.{ev['numeric_id']}"
+            ev_by_id[eid] = ev
+            for opt in ev.get("options") or []:
+                fu = opt.get("followup_event")
+                if isinstance(fu, dict) and fu.get("id"):
+                    parent_of[fu["id"]] = eid
+
+    def _root_ts(eid: str, ts: dict) -> dict:
+        cur = eid
+        seen_chain = set()
+        while cur in parent_of and cur not in seen_chain:
+            seen_chain.add(cur)
+            cur = parent_of[cur]
+        if cur != eid and cur in ev_by_id:
+            pts = ev_by_id[cur].get("trigger_spec") or {}
+            merged = dict(ts)
+            for k in ("min_year", "max_year", "allowed_tags", "lineage_trigger", "sphere_trigger"):
+                if not merged.get(k) and pts.get(k):
+                    merged[k] = pts[k]
+            return merged
+        return ts
+
+    for fname, file_pillar, doc in loaded_docs:
         for ev in doc.get("events") or []:
             pillar = ev.get("pillar") or file_pillar
             ns = PILLAR_NAMESPACE[pillar]
@@ -579,7 +633,7 @@ def build_eu5_events(
                 continue
             seen_ids.add(eid)
 
-            ts = ev.get("trigger_spec") or {}
+            ts = _root_ts(eid, ev.get("trigger_spec") or {})
             pack_key = _classify_pack(pillar, fname, ts)
             pack_idx = PACK_IDX[pack_key]
             _, pack_zh, pack_en = PACK_GROUPS[pack_idx]

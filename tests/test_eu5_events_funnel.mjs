@@ -218,5 +218,5 @@ test('built EU5 event shards have 100% WebP artwork coverage and valid list cove
       assert.ok(webpFiles.has(meta.art), `${key} references missing WebP: ${meta.art}.webp`)
     }
   }
-  assert.ok(totalEvents >= 2338, `expected at least 2338 EU5 events, found ${totalEvents}`)
+  assert.ok(totalEvents >= 2518, `expected at least 2518 EU5 events, found ${totalEvents}`)
 })
