@@ -136,16 +136,23 @@ export function mountTable(slot, {
       if (sa) sa.textContent = i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : ''
     })
     if (resetScroll) wrap.scrollTop = 0
+    lastStart = -1
+    lastEnd = -1
     renderSlice()
   }
 
   let raf = 0
+  let lastStart = -1
+  let lastEnd = -1
   function renderSlice() {
     raf = 0
     const h = wrap.clientHeight || 560
     const top = wrap.scrollTop
     const start = Math.max(0, Math.floor(top / rowHeight) - OVERSCAN)
     const end = Math.min(filtered.length, Math.ceil((top + h) / rowHeight) + OVERSCAN)
+    if (start === lastStart && end === lastEnd) return
+    lastStart = start
+    lastEnd = end
     const padTop = start * rowHeight
     const padBot = Math.max(0, (filtered.length - end) * rowHeight)
     const out = []

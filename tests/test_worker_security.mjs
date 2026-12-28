@@ -4,9 +4,10 @@ import fs from 'node:fs'
 import { ALLOWED_HOSTNAMES,
   EXPECTED_TURNSTILE_ACTION,
   handleSuggestionsApi,
+  normalizeHttpUrl,
   timingSafeEqual,
   verifyTurnstile, resolveClientIp } from '../worker/suggestions.js'
-import worker, { buildCacheKeyUrl } from '../worker/index.js'
+import worker, { articleMarkdown, buildCacheKeyUrl, changelogMarkdown, estimateMarkdownTokens, listMarkdownFromHtml } from '../worker/index.js'
 
 test('Turnstile ALLOWED_HOSTNAMES excludes localhost/127.0.0.1 in production', () => {
   assert.equal(ALLOWED_HOSTNAMES.has('lore.wangyufeng.org'), true)
@@ -213,4 +214,94 @@ test('resolveClientIp trusts X-Lore-Client-IP only when X-Lore-Proxy-Secret matc
     },
   })
   assert.equal(await resolveClientIp(spoofReq, env), '1.2.3.4')
+})
+
+test('Permissions-Policy drops deprecated interest-cohort, sets CORP, and rejects non-GET/HEAD on HTML routes', async () => {
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } }
+  const env = {
+    ASSETS: {
+      async fetch(req) {
+        if (new URL(req.url).pathname === '/shell.html') {
+          return new Response('<!doctype html><html lang="zh"><head><title>t</title></head><body><header id="top"></header><main id="page" class="page"></main></body></html>')
+        }
+        return new Response('Not Found', { status: 404 })
+      },
+    },
+  }
+  const r = await worker.fetch(new Request('https://lore.wangyufeng.org/en/'), env, { waitUntil() {} })
+  assert.equal(r.status, 200)
+  const pp = r.headers.get('permissions-policy') || ''
+  assert.ok(!pp.includes('interest-cohort'), `Permissions-Policy should omit deprecated interest-cohort: ${pp}`)
+  assert.equal(r.headers.get('cross-origin-resource-policy'), 'same-origin')
+  assert.equal(r.headers.get('x-permitted-cross-domain-policies'), 'none')
+
+  const postHtml = await worker.fetch(new Request('https://lore.wangyufeng.org/en/', { method: 'POST' }), env, { waitUntil() {} })
+  assert.equal(postHtml.status, 405)
+  assert.equal(postHtml.headers.get('allow'), 'GET, HEAD')
+})
+
+test('suggestions API enforces JSON Content-Type, payload limit, and rejects private/credentialed URLs', async () => {
+  const fakeDb = {
+    prepare() {
+      return {
+        all: async () => ({ results: [] }),
+        bind() { return this },
+        first: async () => ({ cnt: 0 }),
+        run: async () => ({ meta: { changes: 1 } }),
+      }
+    },
+  }
+  const env = { DB: fakeDb }
+  const nonJson = await handleSuggestionsApi(new Request('https://lore.wangyufeng.org/_api/suggestions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: '{}',
+  }), env, { waitUntil() {} })
+  assert.equal(nonJson.status, 415)
+  assert.equal(nonJson.headers.get('x-frame-options'), 'DENY')
+  assert.equal(nonJson.headers.get('cross-origin-resource-policy'), 'same-origin')
+
+  assert.equal(normalizeHttpUrl('https://en.wikipedia.org/wiki/Paris'), 'https://en.wikipedia.org/wiki/Paris')
+  for (const bad of [
+    'http://localhost/admin',
+    'http://127.0.0.1:8080/a',
+    'http://169.254.169.254/latest/meta-data/',
+    'http://192.168.1.1/',
+    'https://user:pass@example.com/secret',
+    'http://mybox.internal/x',
+  ]) {
+    assert.equal(normalizeHttpUrl(bad), null, `Expected unsafe URL to be rejected: ${bad}`)
+  }
+})
+
+test('AI markdown helpers produce CJK-aware token counts, rich article metadata, list and changelog markdown', () => {
+  assert.ok(estimateMarkdownTokens('这是一段中文历史词条介绍文本') >= 12)
+  assert.ok(estimateMarkdownTokens('A short English sentence here.') >= 6)
+
+  const md = articleMarkdown({
+    name: 'Test Event',
+    text: 'Narrative body.',
+    evExtra: { h: 'Historical context.', a: 'Painting · Artist', o: [['Option A', 1]] },
+    meta: {
+      mod: '3864936534',
+      wd: 'Q90',
+      art: 'he_test_art',
+      art_url: 'https://commons.wikimedia.org/wiki/File:Test.jpg',
+      f: [['country', 'country/FRA', 'France', '法国']],
+      r: [['countries', [['country/FRA', 'France', '法国']]]],
+      s: ['https://en.wikipedia.org/wiki/France'],
+    },
+  }, 'eu5', 'event', 'he_test.1', 'en')
+  assert.ok(md.includes('https://www.wikidata.org/wiki/Q90'))
+  assert.ok(md.includes('/art/he_test_art.webp'))
+  assert.ok(md.includes('https://commons.wikimedia.org/wiki/File:Test.jpg'))
+  assert.ok(md.includes('https://lore.wangyufeng.org/en/eu5/country/FRA'))
+
+  const lmd = listMarkdownFromHtml('<ul class="cols"><li><a href="/zh/eu5/event/he_1">事件甲</a></li></ul>', 'eu5', 'event', 'zh', 1)
+  assert.ok(lmd.includes('# 历史事件') && lmd.includes('[事件甲](https://lore.wangyufeng.org/zh/eu5/event/he_1)'))
+
+  const cmd = changelogMarkdown([
+    { id: 'events-1.0.0', mod: '3864936534', version: '1.0.0', date: '2026-12-28', count: { zh: 10, en: 10 }, title: { zh: '首发', en: 'Initial' }, summary: { zh: '首批事件', en: 'First batch' } },
+  ], 'zh')
+  assert.ok(cmd.includes('v1.0.0') && cmd.includes('/zh/changelog/events-1.0.0'))
 })

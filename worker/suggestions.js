@@ -17,8 +17,14 @@ export const EXPECTED_TURNSTILE_ACTION = 'turnstile-spin-v1'
 const BASE_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-Permitted-Cross-Domain-Policies': 'none',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Referrer-Policy': 'no-referrer',
 }
 
@@ -35,13 +41,30 @@ function cleanSingleLine(v, maxLen) {
   return cleanStr(v, maxLen).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim()
 }
 
-function normalizeHttpUrl(raw, maxLen = 300) {
+function isPrivateOrLocalHost(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '')
+  if (!h || h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true
+  if (h === '::1' || h === '::' || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe80:') || h.startsWith('::ffff:')) return true
+  const ipv4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (ipv4) {
+    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])]
+    if (a === 0 || a === 10 || a === 127) return true
+    if (a === 169 && b === 254) return true
+    if (a === 172 && b >= 16 && b <= 31) return true
+    if (a === 192 && b === 168) return true
+    if (a === 100 && b >= 64 && b <= 127) return true
+  }
+  return false
+}
+
+export function normalizeHttpUrl(raw, maxLen = 300) {
   const s = cleanSingleLine(raw, maxLen)
   if (!s) return ''
   try {
     const u = new URL(s)
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return null
-    if (!u.hostname || u.hostname.includes(' ')) return null
+    if (u.username || u.password) return null
+    if (!u.hostname || u.hostname.includes(' ') || !u.hostname.includes('.') || isPrivateOrLocalHost(u.hostname)) return null
     return u.toString()
   } catch {
     return null
@@ -277,6 +300,15 @@ export async function handleSuggestionsApi(req, env, ctx, resolveEntry = null, b
     const origin = req.headers.get('Origin') || ''
     if (origin && !isAllowedOrigin(origin, url.hostname)) {
       return json({ ok: false, error: 'Cross-origin submission not allowed' }, 403)
+    }
+
+    const ct = (req.headers.get('Content-Type') || '').toLowerCase()
+    if (!ct.includes('application/json')) {
+      return json({ ok: false, error: 'Content-Type must be application/json' }, 415)
+    }
+    const contentLen = Number(req.headers.get('Content-Length') || 0)
+    if (Number.isFinite(contentLen) && contentLen > 32768) {
+      return json({ ok: false, error: 'Payload too large' }, 413)
     }
 
     let body
@@ -522,8 +554,22 @@ export async function handleSuggestionsApi(req, env, ctx, resolveEntry = null, b
     }
 
     if (req.method === 'PATCH') {
+      const ct = (req.headers.get('Content-Type') || '').toLowerCase()
+      if (!ct.includes('application/json')) {
+        return json({ ok: false, error: 'Content-Type must be application/json' }, 415)
+      }
+      const contentLen = Number(req.headers.get('Content-Length') || 0)
+      if (Number.isFinite(contentLen) && contentLen > 16384) {
+        return json({ ok: false, error: 'Payload too large' }, 413)
+      }
       let body
-      try { body = await req.json() } catch { return json({ ok: false, error: 'Invalid JSON body' }, 400) }
+      try {
+        const raw = await req.text()
+        if (raw.length > 16384) return json({ ok: false, error: 'Payload too large' }, 413)
+        body = JSON.parse(raw)
+      } catch {
+        return json({ ok: false, error: 'Invalid JSON body' }, 400)
+      }
       const updates = []
       const binds = []
       if (body?.status !== undefined) {

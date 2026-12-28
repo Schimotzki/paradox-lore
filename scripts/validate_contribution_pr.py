@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 import sys
+import ipaddress
 import urllib.parse
 
 MARKER = "<!-- paradox-lore-pr-ci -->"
@@ -36,6 +37,7 @@ MOD_KEY_BY_ID = {
     "3830305546": ("eu5", "location", "eu5-location-descriptions"),
     "3833397845": ("eu5", "character", "eu5-character-descriptions"),
     "3838927963": ("eu5", "expanded", "eu5-descriptions-expanded"),
+    "3864936534": ("eu5", "events", "eu5-historical-echoes"),
     "3833082096": ("eu4", "eu4", "eu4-province-descriptions"),
     "3846107142": ("ck3", "ck3", "ck3-descriptions-expanded"),
     "3845677160": ("v3", "v3", "v3-descriptions-expanded"),
@@ -46,13 +48,26 @@ FORBIDDEN_NAME_RE = re.compile(r"[\r\n\x00-\x1f\[\]`]")
 
 
 def is_valid_http_url(url: str) -> bool:
-    if not isinstance(url, str) or not url or len(url) > 400:
+    if not isinstance(url, str) or not url or len(url) > 400 or " " in url:
         return False
     try:
         parsed = urllib.parse.urlparse(url)
     except ValueError:
         return False
-    return parsed.scheme in ("http", "https") and bool(parsed.netloc) and " " not in url
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    if parsed.username or parsed.password:
+        return False
+    host = parsed.hostname.lower().rstrip(".")
+    if host in ("localhost",) or host.endswith((".localhost", ".local", ".internal")) or "." not in host:
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+            return False
+    except ValueError:
+        pass
+    return True
 
 
 def norm_text(s: str) -> str:

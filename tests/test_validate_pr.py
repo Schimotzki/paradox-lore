@@ -1,5 +1,6 @@
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -134,6 +135,31 @@ class ValidateContributionTests(unittest.TestCase):
             self.assertEqual(errs, [])
             report = v.render_report([(p, errs, data)])
             self.assertIn("````diff", report)
+
+    def test_readme_example_passes_validator(self):
+        readme = (ROOT / "contributions/README.md").read_text(encoding="utf-8")
+        m = re.search(r"```json\s*(\{.*?\})\s*```", readme, re.S)
+        self.assertIsNotNone(m, "contributions/README.md must include a JSON schema example")
+        example = json.loads(m.group(1))
+        with tempfile.TemporaryDirectory() as td:
+            p = self._write(
+                td,
+                f"contributions/entries/{example['entry']['game']}/{example['entry']['kind']}/{example['entry']['entry_id']}--{example['entry']['lang']}--doc.json",
+                example,
+            )
+            errs, _ = v.validate_one(p)
+            self.assertEqual(errs, [], f"README example failed validation: {errs}")
+
+    def test_rejects_private_and_credentialed_urls_and_maps_7th_mod(self):
+        self.assertIn("3864936534", v.MOD_KEY_BY_ID)
+        for bad_url in (
+            "http://localhost/test",
+            "http://127.0.0.1/test",
+            "http://169.254.169.254/latest",
+            "https://user:pass@example.com/a",
+        ):
+            self.assertFalse(v.is_valid_http_url(bad_url), bad_url)
+
 
 if __name__ == "__main__":
     unittest.main()

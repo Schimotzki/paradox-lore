@@ -129,10 +129,18 @@ function loadSearchGame(g, priority = 'high') {
   return req
 }
 
+let searchWarmKey = ''
+let searchActiveIdx = -1
+
 function warmSearch() {
   const cur = document.documentElement.dataset.game || 'eu5'
   const order = searchGameFilter !== 'all' ? [searchGameFilter] : [cur, ...GAME_LIST.filter((g) => g !== cur)]
-  const [first, ...rest] = order
+  const missing = order.filter((g) => !searchData.has(g) && !searchReqs.has(g))
+  if (!missing.length) return
+  const key = missing.join(',')
+  if (searchWarmKey === key) return
+  searchWarmKey = key
+  const [first, ...rest] = missing
   const refresh = () => { if (qInput && !qBox.hidden && qInput.value.trim()) renderSearch() }
   void loadSearchGame(first, 'high').then(() => {
     refresh()
@@ -140,12 +148,26 @@ function warmSearch() {
     for (const g of rest) {
       chain = chain.then(() => loadSearchGame(g, 'low').then(refresh).catch(refresh))
     }
-  }).catch(refresh)
+    return chain
+  }).catch(refresh).finally(() => { if (searchWarmKey === key) searchWarmKey = '' })
+}
+
+function setSearchActive(idx) {
+  const links = [...qBox.querySelectorAll('a[href]')]
+  if (!links.length) { searchActiveIdx = -1; return }
+  searchActiveIdx = ((idx % links.length) + links.length) % links.length
+  links.forEach((a, i) => {
+    const on = i === searchActiveIdx
+    a.classList.toggle('active', on)
+    a.setAttribute('aria-selected', on ? 'true' : 'false')
+    if (on) a.scrollIntoView({ block: 'nearest' })
+  })
 }
 
 function renderSearch() {
   if (!qInput || !qBox) return
   const q = qInput.value.trim().toLowerCase()
+  searchActiveIdx = -1
   if (!q) { qBox.hidden = true; return }
   qBox.hidden = false
   warmSearch()
@@ -153,22 +175,36 @@ function renderSearch() {
   const loaded = targets.map((g) => searchData.get(g)).filter(Boolean)
   const failed = targets.filter((g) => searchErrors.has(g) && !searchData.has(g))
   const inflight = targets.some((g) => searchReqs.has(g) && !searchData.has(g))
-  const retryLbl = LANG === 'zh' ? '网络较慢，加载超时 — 点击重试' : 'Loading timed out — Retry'
+  const retryLbl = LANG === 'zh' ? '网络较慢，加载超时，点击重试' : 'Loading timed out — Retry'
   if (!loaded.length) {
     qBox.innerHTML = failed.length && !inflight
       ? `<div class="empty"><button type="button" data-search-retry="1">${esc(retryLbl)}</button></div>`
       : `<div class="empty"><span class="spin-inline"></span>${esc(T.loading)}…</div>`
     return
   }
+  const terms = q.split(/\s+/).filter(Boolean)
+  const multi = terms.length > 1
   const exact = [], prefix = [], sub = []
   for (const sh of loaded) {
     const { game, kinds, rows, lcPri, lcAlt, lcId } = sh
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i]
       const pri = lcPri[i], alt = lcAlt[i], idl = lcId[i]
-      if (pri === q || alt === q || idl === q) exact.push([game, kinds[r[0]], r[1], r[2], r[3] || ''])
-      else if (pri.startsWith(q) || alt.startsWith(q)) { if (prefix.length < 50) prefix.push([game, kinds[r[0]], r[1], r[2], r[3] || '']) }
-      else if (pri.includes(q) || alt.includes(q) || idl.includes(q)) { if (sub.length < 50) sub.push([game, kinds[r[0]], r[1], r[2], r[3] || '']) }
+      if (!multi) {
+        if (pri === q || alt === q || idl === q) exact.push([game, kinds[r[0]], r[1], r[2], r[3] || ''])
+        else if (pri.startsWith(q) || alt.startsWith(q)) { if (prefix.length < 50) prefix.push([game, kinds[r[0]], r[1], r[2], r[3] || '']) }
+        else if (pri.includes(q) || alt.includes(q) || idl.includes(q)) { if (sub.length < 50) sub.push([game, kinds[r[0]], r[1], r[2], r[3] || '']) }
+      } else {
+        let ok = true
+        for (let t = 0; t < terms.length; t++) {
+          const term = terms[t]
+          if (!pri.includes(term) && !alt.includes(term) && !idl.includes(term)) { ok = false; break }
+        }
+        if (ok) {
+          if (pri.startsWith(terms[0]) || alt.startsWith(terms[0])) { if (prefix.length < 50) prefix.push([game, kinds[r[0]], r[1], r[2], r[3] || '']) }
+          else if (sub.length < 50) sub.push([game, kinds[r[0]], r[1], r[2], r[3] || ''])
+        }
+      }
     }
   }
   const hits = exact.concat(prefix, sub).slice(0, 40)
@@ -181,7 +217,7 @@ function renderSearch() {
     ? `<div class="empty"><span class="spin-inline"></span>${esc(T.loading)}…</div>`
     : (failed.length ? `<div class="empty"><button type="button" data-search-retry="1">${esc(retryLbl)}</button></div>` : '')
   const listHtml = hits.length
-    ? hits.map(([g, k, id, pri, alt]) => `<a href="${entryPath(LANG, g, k, id)}">`
+    ? hits.map(([g, k, id, pri, alt]) => `<a href="${entryPath(LANG, g, k, id)}" role="option" aria-selected="false">`
         + `<span class="sg sg-${g}">${esc(gameShort(g, LANG))}</span>`
         + `<span class="sn">${esc(pri)}</span>`
         + (alt ? `<span class="alt">${esc(alt)}</span>` : '')
@@ -196,16 +232,44 @@ if (qInput && qBox) {
   let st
   qInput.addEventListener('focus', () => { warmSearch(); if (qInput.value.trim()) renderSearch() })
   qInput.addEventListener('input', () => { clearTimeout(st); st = setTimeout(renderSearch, 50) })
+  qInput.addEventListener('keydown', (e) => {
+    if (qBox.hidden) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setSearchActive(searchActiveIdx + 1)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setSearchActive(searchActiveIdx <= 0 ? -1 : searchActiveIdx - 1)
+    } else if (e.key === 'Enter') {
+      const links = [...qBox.querySelectorAll('a[href]')]
+      const chosen = links[searchActiveIdx >= 0 ? searchActiveIdx : 0]
+      if (chosen) {
+        e.preventDefault()
+        qBox.hidden = true
+        void softNav(chosen.getAttribute('href'))
+      }
+    }
+  })
   qBox.addEventListener('click', (e) => {
     const r = e.target.closest('button[data-search-retry]')
-    if (r) { e.preventDefault(); searchErrors.clear(); renderSearch(); qInput.focus(); return }
+    if (r) { e.preventDefault(); searchErrors.clear(); searchWarmKey = ''; renderSearch(); qInput.focus(); return }
     const b = e.target.closest('button[data-sg]')
     if (b) { e.preventDefault(); searchGameFilter = b.dataset.sg; renderSearch(); qInput.focus(); return }
     const a = e.target.closest('a[href]')
     if (a) qBox.hidden = true
   })
   document.addEventListener('click', (e) => { if (!e.target.closest('.search')) qBox.hidden = true })
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') qBox.hidden = true })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { qBox.hidden = true; return }
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = document.activeElement?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return
+      if (document.body.classList.contains('ed-open')) return
+      e.preventDefault()
+      qInput.focus()
+      qInput.select()
+    }
+  })
 }
 
 // ---------- 5. 随机条目（支持总首页跨四作随机 + 单游戏分片秒开） ----------
@@ -1068,7 +1132,10 @@ async function openEditFromPage(mode = '') {
       .filter(Boolean)
       .join('\n\n')
   }
-  const { openEntryEditor, closeEntryEditor } = await import('./editor.js')
+  const [{ openEntryEditor, closeEntryEditor }] = await Promise.all([
+    import('./editor.js'),
+    import('./editor.css'),
+  ])
   closeEditorFn = closeEntryEditor
   await openEntryEditor(entry, { initialTab })
 }

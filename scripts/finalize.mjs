@@ -88,8 +88,10 @@ writeFileSync(join(DIST, '_headers'), `/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
   X-Frame-Options: DENY
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -98,9 +100,18 @@ writeFileSync(join(DIST, '_headers'), `/*
 /data/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+/og.jpg
+  Cache-Control: public, max-age=2592000, s-maxage=31536000
+  Cross-Origin-Resource-Policy: cross-origin
 /glyphs/*
   Cache-Control: public, max-age=2592000
+  Cross-Origin-Resource-Policy: cross-origin
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
 /sitemaps/*
+  Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.ico
   Cache-Control: public, max-age=2592000, s-maxage=31536000

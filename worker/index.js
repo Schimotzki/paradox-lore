@@ -61,8 +61,10 @@ const SECURITY = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'X-Permitted-Cross-Domain-Policies': 'none',
   'X-Frame-Options': 'DENY',
 }
 
@@ -81,11 +83,23 @@ const API_CATALOG_JSON = JSON.stringify({
   linkset: [
     {
       anchor: `${SITE}/`,
-      'service-doc': [{ href: `${SITE}/llms.txt`, type: 'text/markdown' }],
+      'service-doc': [
+        { href: `${SITE}/llms.txt`, type: 'text/markdown' },
+        { href: 'https://github.com/wangyufeng0615/paradox-lore/blob/main/contributions/README.md', type: 'text/markdown' },
+      ],
       describedby: [{ href: `${SITE}/llms.txt`, type: 'text/markdown' }],
       item: [
         { href: `${SITE}/en/`, type: 'text/markdown' },
         { href: `${SITE}/zh/`, type: 'text/markdown' },
+        { href: `${SITE}/en/eu5/`, type: 'text/markdown' },
+        { href: `${SITE}/zh/eu5/`, type: 'text/markdown' },
+        { href: `${SITE}/en/eu5/list/event.md`, type: 'text/markdown' },
+        { href: `${SITE}/zh/eu5/list/event.md`, type: 'text/markdown' },
+        { href: `${SITE}/en/eu4/`, type: 'text/markdown' },
+        { href: `${SITE}/en/ck3/`, type: 'text/markdown' },
+        { href: `${SITE}/en/v3/`, type: 'text/markdown' },
+        { href: `${SITE}/en/changelog.md`, type: 'text/markdown' },
+        { href: `${SITE}/zh/changelog.md`, type: 'text/markdown' },
         { href: `${SITE}/sitemap.xml`, type: 'application/xml' },
       ],
     },
@@ -120,6 +134,14 @@ function html(body, status = 200, { lang = 'zh', cache = true, varyAccept = fals
   return new Response(body, { status, headers: headers(extra) })
 }
 
+export function estimateMarkdownTokens(body) {
+  const str = String(body || '')
+  if (!str) return 1
+  const cjk = (str.match(/[\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/g) || []).length
+  const other = str.length - cjk
+  return Math.max(1, Math.round(cjk * 1.1 + other / 4))
+}
+
 function markdownResponse(body, lang, canonicalPath, vary = 'Accept') {
   const info = LANG_MAP[lang] || LANG_MAP.en
   return new Response(body, {
@@ -133,7 +155,7 @@ function markdownResponse(body, lang, canonicalPath, vary = 'Accept') {
       'Content-Signal': CONTENT_SIGNAL,
       Link: [`<${SITE}${canonicalPath}>; rel="canonical"`, ...DISCOVERY_LINKS].join(', '),
       'X-Robots-Tag': 'noindex',
-      'x-markdown-tokens': String(Math.max(1, Math.round(body.length / 4))),
+      'x-markdown-tokens': String(estimateMarkdownTokens(body)),
     }),
   })
 }
@@ -329,7 +351,7 @@ function homeJsonLd(lang, desc) {
   }
 }
 
-function headTags({ lang, title, desc, path, game = null, ld = null, md = null, ogType = null, noindex = false, canonicalPath: canonOverride = null, altLangs: altOverride = null }) {
+function headTags({ lang, title, desc, path, game = null, ld = null, md = null, ogType = null, ogImage = null, preloadImage = null, noindex = false, canonicalPath: canonOverride = null, altLangs: altOverride = null }) {
   const info = LANG_MAP[lang] || LANG_MAP.en
   const t = ui(lang)
   const rest = path.replace(/^\/[a-z]{2}/, '') || '/'
@@ -340,6 +362,10 @@ function headTags({ lang, title, desc, path, game = null, ld = null, md = null, 
   const altLangs = altOverride || (game ? GAME_LANGS[game] : LANG_CODES)
   const alts = isNoindex ? '' : altLangs.map((l) => `<link rel="alternate" hreflang="${LANG_MAP[l].bcp47}" href="${SITE}/${l}${rest}" />`).join('')
   const xdef = isNoindex ? '' : `<link rel="alternate" hreflang="x-default" href="${SITE}/en${rest}" />`
+  const imgUrl = ogImage?.url || `${SITE}/og.jpg`
+  const imgW = ogImage?.width || 1200
+  const imgH = ogImage?.height || 630
+  const imgAlt = ogImage?.alt || t.site
   const og = [
     `<meta name="description" content="${esc(desc)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
@@ -349,16 +375,17 @@ function headTags({ lang, title, desc, path, game = null, ld = null, md = null, 
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(desc)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
-    `<meta property="og:image" content="${SITE}/og.jpg" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${esc(t.site)}" />`,
+    `<meta property="og:image" content="${esc(imgUrl)}" />`,
+    `<meta property="og:image:width" content="${imgW}" />`,
+    `<meta property="og:image:height" content="${imgH}" />`,
+    `<meta property="og:image:alt" content="${esc(imgAlt)}" />`,
     `<meta property="og:locale" content="${info.locale}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(desc)}" />`,
-    `<meta name="twitter:image" content="${SITE}/og.jpg" />`,
+    `<meta name="twitter:image" content="${esc(imgUrl)}" />`,
   ]
+  if (preloadImage) og.push(`<link rel="preload" as="image" href="${esc(preloadImage)}" fetchpriority="high" />`)
   if (isNoindex) og.push('<meta name="robots" content="noindex, follow" />')
   if (md) og.push(`<link rel="alternate" type="text/markdown" href="${SITE}${md}" />`)
   if (ld) og.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
@@ -426,7 +453,7 @@ function articleHtml(entry, game, kind, id, lang) {
     const val = pickPair(enV, zhV, lang)
     let cell
     if (!target) cell = esc(val)
-    else if (target.startsWith('http')) cell = `<a href="${esc(target)}" target="_blank" rel="noopener">${esc(val)}</a>`
+    else if (/^https?:\/\//i.test(target)) cell = `<a href="${esc(target)}" target="_blank" rel="noopener">${esc(val)}</a>`
     else cell = `<a href="${targetHref(lang, game, target)}">${esc(val)}</a>`
     return `<tr><th>${esc(label)}</th><td>${cell}</td></tr>`
   }).join('')
@@ -442,9 +469,9 @@ function articleHtml(entry, game, kind, id, lang) {
   let evBanner = ''
   if (kind === 'event' && meta.art) {
     const cap = evExtra?.a || ''
-    const srcLink = meta.art_url ? ` <a class="ev-art-src" href="${esc(meta.art_url)}" target="_blank" rel="noopener">${esc(t.evArtSource || 'Artwork archive')} ↗</a>` : ''
+    const srcLink = (meta.art_url && /^https?:\/\//i.test(meta.art_url)) ? ` <a class="ev-art-src" href="${esc(meta.art_url)}" target="_blank" rel="noopener">${esc(t.evArtSource || 'Artwork archive')} ↗</a>` : ''
     evBanner = `<figure class="ev-art">`
-      + `<img src="${BUILD.data}/art/${encodeURIComponent(meta.art)}.webp" width="800" height="320" alt="${esc(name)}" decoding="async" fetchpriority="high" />`
+      + `<img src="${BUILD.data}/art/${encodeURIComponent(meta.art)}.webp" width="800" height="320" alt="${esc(cap || name)}" decoding="async" fetchpriority="high" />`
       + (cap ? `<figcaption>${esc(cap)}${srcLink}</figcaption>` : '')
       + `</figure>`
   }
@@ -452,7 +479,7 @@ function articleHtml(entry, game, kind, id, lang) {
     ? `<section class="ev-hist"><h2>${esc(t.evHistorical || (lang === 'zh' ? '史实背景' : 'Historical Context'))}</h2>${paras(evExtra.h).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('')}</section>`
     : ''
   const evOpts = (kind === 'event' && evExtra?.o?.length)
-    ? `<section class="ev-opts"><h2>${esc(t.evChoices || (lang === 'zh' ? '事件抉择' : 'Event Choices'))}</h2><ul>${evExtra.o.map(([lbl, isH]) => `<li><span>${esc(lbl)}</span>${isH ? `<em class="ev-hbadge">${esc(t.evHistBadge || (lang === 'zh' ? '史实选项' : 'Historical'))}</em>` : ''}</li>`).join('')}</ul></section>`
+    ? `<section class="ev-opts"><h2>${esc(t.evChoices || (lang === 'zh' ? '事件抉择' : 'Event Choices'))}</h2><ul>${evExtra.o.map(([lbl, isH]) => `<li${isH ? ' class="is-hist"' : ''}><span>${esc(lbl)}</span>${isH ? `<em class="ev-hbadge">${esc(t.evHistBadge || (lang === 'zh' ? '史实选项' : 'Historical'))}</em>` : ''}</li>`).join('')}</ul></section>`
     : ''
   const body = evBanner + paras(text).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('') + evHist + evOpts
 
@@ -470,7 +497,7 @@ function articleHtml(entry, game, kind, id, lang) {
   }).join('')
 
   const comm = meta.cr?.length
-    ? `<h2>${esc(t.community)}</h2><ul class="src">${meta.cr.map((c) => `<li><strong>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</strong> (${esc(c.version)})${colon(lang)}${esc(pickPair(c.text?.en, c.text?.zh, lang))}</li>`).join('')}</ul>`
+    ? `<h2>${esc(t.community)}</h2><ul class="src">${meta.cr.map((c) => `<li><strong>${(c.url && /^https?:\/\//i.test(c.url)) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</strong> (${esc(c.version)})${colon(lang)}${esc(pickPair(c.text?.en, c.text?.zh, lang))}</li>`).join('')}</ul>`
     : ''
 
   const srcList = (meta.s || []).map(sourceOf).filter(Boolean)
@@ -519,15 +546,29 @@ function articleHtml(entry, game, kind, id, lang) {
     + `</article>`
 }
 
-function articleMarkdown(entry, game, kind, id, lang) {
+export function articleMarkdown(entry, game, kind, id, lang) {
   const { meta, name, text, evExtra } = entry
   const t = ui(lang)
+  const canonUrl = `${SITE}${entryPath(lang, game, kind, id)}`
   const lines = [`# ${name}`, '']
   const otherName = lang === 'zh' ? meta.n?.en : meta.n?.zh
   if (otherName && otherName !== name) lines.push(`*${otherName}*`, '')
   lines.push(`- ${gameName(game, lang)} / ${kindLabel(kind, lang)}`)
-  for (const [fk, , enV, zhV] of meta.f || []) {
-    lines.push(`- **${fieldLabel(fk, lang)}**: ${pickPair(enV, zhV, lang)}`)
+  lines.push(`- **Canonical**: ${canonUrl}`)
+  if (meta.wd) lines.push(`- **Wikidata**: https://www.wikidata.org/wiki/${meta.wd}`)
+  for (const [fk, target, enV, zhV] of meta.f || []) {
+    const val = pickPair(enV, zhV, lang)
+    if (target && !/^https?:\/\//i.test(target)) {
+      lines.push(`- **${fieldLabel(fk, lang)}**: [${val}](${SITE}${targetHref(lang, game, target)})`)
+    } else {
+      lines.push(`- **${fieldLabel(fk, lang)}**: ${val}`)
+    }
+  }
+  if (kind === 'event' && meta.art) {
+    lines.push(`- **Artwork Image**: ${SITE}${BUILD.data}/art/${encodeURIComponent(meta.art)}.webp`)
+    if (meta.art_url && /^https?:\/\//i.test(meta.art_url)) {
+      lines.push(`- **Artwork Archive**: ${meta.art_url}`)
+    }
   }
   lines.push('', markdownLinks(text, lang, game), '')
   if (evExtra?.h) {
@@ -541,16 +582,35 @@ function articleMarkdown(entry, game, kind, id, lang) {
     for (const [lbl, isH] of evExtra.o) lines.push(`- ${lbl}${isH ? ' *(historical)*' : ''}`)
     lines.push('')
   }
+  const relGroups = (meta.r || []).filter(([, items]) => items?.length)
+  if (relGroups.length) {
+    for (const [rkey, items] of relGroups) {
+      lines.push(`## ${relLabel(rkey, lang)} (${items.length})`, '')
+      const shown = items.slice(0, 30)
+      for (const [target, enV, zhV] of shown) {
+        const lbl = pickPair(enV, zhV, lang).replace(/[\[\]]/g, '')
+        if (target && !/^https?:\/\//i.test(target)) {
+          lines.push(`- [${lbl}](${SITE}${targetHref(lang, game, target)})`)
+        } else {
+          lines.push(`- ${lbl}`)
+        }
+      }
+      if (items.length > shown.length) {
+        lines.push(`- *(+${items.length - shown.length} more on ${canonUrl})*`)
+      }
+      lines.push('')
+    }
+  }
   const srcList = (meta.s || []).map(sourceOf).filter(Boolean)
   if (srcList.length) {
     lines.push(`## ${t.sources}`, '')
-    for (const x of srcList) lines.push(`- [${x.title.replace(/[[\]]/g, '')}](${x.url})`)
+    for (const x of srcList) lines.push(`- [${x.title.replace(/[\[\]]/g, '')}](${x.url})`)
     lines.push('')
   }
   lines.push(
     '---',
     `${t.from}${colon(lang)}${modName(meta.mod, lang)} (https://steamcommunity.com/sharedfiles/filedetails/?id=${meta.mod})`,
-    `Contribute / Edit (Humans & AI Agents): Edit directly at ${SITE}${entryPath(lang, game, kind, id)} or submit a PR via https://github.com/wangyufeng0615/paradox-lore/blob/main/contributions/README.md (reviewed by the site owner).`,
+    `Contribute / Edit (Humans & AI Agents): Edit directly at ${canonUrl} or submit a PR via https://github.com/wangyufeng0615/paradox-lore/blob/main/contributions/README.md (reviewed by the site owner).`,
   )
   return lines.join('\n')
 }
@@ -570,7 +630,7 @@ function articleJsonLd(entry, game, kind, id, lang, url, desc) {
       {
         '@type': 'Article', headline: name, description: desc, url, inLanguage: info.bcp47,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        image: `${SITE}/og.jpg`, author: AUTHOR, publisher: PUBLISHER,
+        image: (kind === 'event' && meta.art) ? `${SITE}${BUILD.data}/art/${encodeURIComponent(meta.art)}.webp` : `${SITE}/og.jpg`, author: AUTHOR, publisher: PUBLISHER,
         about: meta.wd
           ? [GAME_SCHEMA[game], { '@type': 'Thing', name, sameAs: `https://www.wikidata.org/wiki/${meta.wd}` }]
           : GAME_SCHEMA[game],
@@ -828,6 +888,72 @@ function portalHtml(game, portalData, lang) {
     + `</article>`
 }
 
+function decodeHtmlEntities(s) {
+  return String(s || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+}
+
+export function listMarkdownFromHtml(listHtml, game, kind, lang, total) {
+  const gName = gameName(game, lang)
+  const kName = kindLabel(kind, lang)
+  const canonUrl = `${SITE}${listPath(lang, game, kind)}`
+  const lines = [
+    `# ${kName} — ${gName}`,
+    '',
+    `- **Canonical**: ${canonUrl}`,
+    `- **Total entries**: ${Number(total || 0).toLocaleString('en-US')}`,
+    `- **Tip for AI Agents**: Append \`.md\` to any entry URL below (or send \`Accept: text/markdown\`) for clean full text.`,
+    '',
+  ]
+  const linkRe = /<a href="([^"]+)">([^<]+)<\/a>/g
+  let m
+  let count = 0
+  while ((m = linkRe.exec(listHtml)) !== null) {
+    const href = m[1]
+    const label = decodeHtmlEntities(m[2]).replace(/[\[\]]/g, '')
+    lines.push(`- [${label}](${SITE}${href})`)
+    count++
+  }
+  if (!count) lines.push('*(No entries)*')
+  return lines.join('\n')
+}
+
+export function changelogMarkdown(list, lang) {
+  const t = ui(lang)
+  const lines = [
+    `# ${t.changelog} — ${t.site}`,
+    '',
+    t.changelogDesc,
+    '',
+    `- **Canonical**: ${SITE}/${lang}/changelog`,
+    '',
+  ]
+  for (const gid of GAME_LIST) {
+    const gMods = GAMES[gid].mods
+    const modSections = []
+    for (const mid of gMods) {
+      const items = (list || []).filter((c) => c.mod === mid)
+      if (!items.length) continue
+      modSections.push(`### ${modName(mid, lang)} (https://steamcommunity.com/sharedfiles/filedetails/?id=${mid})`, '')
+      for (const c of items) {
+        const cnt = c.count?.[lang === 'zh' ? 'zh' : 'en'] || 0
+        const title = pickPair(c.title.en, c.title.zh, lang)
+        const sum = pickPair(c.summary.en, c.summary.zh, lang)
+        modSections.push(`- **v${c.version}** (${c.date}${cnt ? `, ${t.changes(cnt)}` : ''}) — [${title}](${SITE}/${lang}/changelog/${c.id}): ${sum}`)
+      }
+      modSections.push('')
+    }
+    if (modSections.length) {
+      lines.push(`## ${gameName(gid, lang)}`, '', ...modSections)
+    }
+  }
+  return lines.join('\n')
+}
+
 let clIndexCache
 async function changelogIndex(env, origin) {
   if (!clIndexCache) clIndexCache = await fetchJson(env, origin, 'changelog/index.json')
@@ -909,7 +1035,10 @@ async function packedAsset(req, env, origin, assetPath, contentType, { brOnly = 
     if (emptyIfMissing) {
       return new Response(new Uint8Array(0), {
         status: 200,
-        headers: headers({ 'Content-Type': contentType, 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' }),
+        headers: headers({
+          'Content-Type': contentType, 'Cache-Control': 'public, max-age=31536000, immutable',
+          'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin',
+        }),
       })
     }
     return new Response('Not Found', { status: 404, headers: headers() })
@@ -918,7 +1047,9 @@ async function packedAsset(req, env, origin, assetPath, contentType, { brOnly = 
     encodeBody: 'manual',
     headers: headers({
       'Content-Type': contentType, 'Content-Encoding': enc === 'br' ? 'br' : 'gzip',
-      'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', Vary: 'Accept-Encoding',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin',
+      Vary: 'Accept-Encoding',
     }),
   })
 }
@@ -948,23 +1079,23 @@ async function respond(req, env, ctx, make, { variant = '', varyAccept = false, 
   }
   const cache = caches.default
   const key = new Request(buildCacheKeyUrl(req.url, { variant, allowFrag, keepQuery }))
-  if (req.method === 'GET') {
+  if (req.method === 'GET' || req.method === 'HEAD') {
     const hit = await cache.match(key)
     if (hit) {
-      const out = new Response(hit.body, hit)
+      const out = new Response(req.method === 'HEAD' ? null : hit.body, hit)
       out.headers.set('X-Cache', 'HIT')
       return out
     }
   }
   const res = await make()
-  if (req.method === 'GET' && res.status === 200) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && res.status === 200) {
     const toStore = res.clone()
     ctx.waitUntil(cache.put(key, toStore))
-    const out = new Response(res.body, res)
+    const out = new Response(req.method === 'HEAD' ? null : res.body, res)
     out.headers.set('X-Cache', 'MISS')
     return out
   }
-  return res
+  return req.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res
 }
 
 function panelCardHtml(kind, eid, entry, lang) {
@@ -1040,6 +1171,9 @@ async function handle(req, env, ctx) {
   const url = new URL(req.url)
   const { origin, pathname: path } = url
   if (path.startsWith('/_api/')) return handleSuggestionsApi(req, env, ctx, (g, k, i, l) => entryData(env, origin, g, k, i, l), BUILD.games)
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return new Response('Method Not Allowed', { status: 405, headers: headers({ Allow: 'GET, HEAD' }) })
+  }
   const isFrag = url.searchParams.get('frag') === '1'
 
   // 1. 预压缩静态数据文件与双层矢量瓦片
@@ -1061,10 +1195,10 @@ async function handle(req, env, ctx) {
         return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/vnd.mapbox-vector-tile', { brOnly: true, emptyIfMissing: true })
       }
       const gz = await env.ASSETS.fetch(new Request(`${origin}${BUILD.data}/${rel}.gz`))
-      if (!gz.ok) return new Response(new Uint8Array(0), { status: 200, headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' }) })
+      if (!gz.ok) return new Response(new Uint8Array(0), { status: 200, headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }) })
       return new Response(req.method === 'HEAD' ? null : gz.body, {
         encodeBody: 'manual',
-        headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', Vary: 'Accept-Encoding' }),
+        headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin', Vary: 'Accept-Encoding' }),
       })
     }
   }
@@ -1142,12 +1276,21 @@ async function handle(req, env, ctx) {
     }, { variant: asMd ? 'md' : '', varyAccept: !isFrag })
   }
 
-  // 4. 全局更新日志
+  // 4. 全局更新日志（支持 /{lang}/changelog.md 与 Accept: text/markdown）
+  if (parts[0] === 'changelog.md' && parts.length === 1) {
+    return respond(req, env, ctx, async () => {
+      const list = await changelogIndex(env, origin)
+      if (!list) return new Response('Not Found', { status: 404, headers: headers({ 'Content-Type': 'text/plain; charset=utf-8' }) })
+      return markdownResponse(changelogMarkdown(list, lang), lang, `/${lang}/changelog`)
+    }, { allowFrag: false })
+  }
   if (parts[0] === 'changelog' && parts.length <= 3 && (parts.length === 1 || CL_ID_RE.test(parts[1])) && (parts.length < 3 || /^(?:[2-9]|[1-9]\d{1,2})$/.test(parts[2]))) {
+    const asMd = parts.length === 1 && !isFrag && wantsMarkdown(req)
     return respond(req, env, ctx, async () => {
       const list = await changelogIndex(env, origin)
       if (!list) return notFound(env, origin, lang, isFrag)
       if (parts.length === 1) {
+        if (asMd) return markdownResponse(changelogMarkdown(list, lang), lang, `/${lang}/changelog`)
         const title = `${t.changelog} - ${t.site}`
         const page = changelogListHtml(list, lang)
         if (isFrag) return fragJson({ title, game: '', activeSection: 'changelog', html: page })
@@ -1161,9 +1304,10 @@ async function handle(req, env, ctx) {
             canonicalPath: clSupported ? path : '/en/changelog',
             altLangs: ['zh', 'en'],
             ld: clSupported ? changelogJsonLd(lang, title, t.changelogDesc, list.length) : null,
+            md: `/${lang}/changelog.md`,
             ogType: 'website',
           }), page,
-        }), 200, { lang })
+        }), 200, { lang, varyAccept: true, extraLinks: [`</${lang}/changelog.md>; rel="alternate"; type="text/markdown"`] })
       }
       const c = list.find((x) => x.id === parts[1])
       const clLang = lang === 'zh' ? 'zh' : 'en'
@@ -1180,7 +1324,7 @@ async function handle(req, env, ctx) {
         lang, game: c.game || 'eu5', activeSection: 'changelog', path, title,
         head: headTags({ lang, title, desc: summary(pickPair(c.summary.en, c.summary.zh, lang)), path, noindex: true, canonicalPath: clCanon }), page,
       }), 200, { lang })
-    })
+    }, { variant: asMd ? 'md' : '', varyAccept: parts.length === 1 && !isFrag })
   }
 
   // 5. 旧 EU5 无前缀链接 301 永久重定向至 /{lang}/eu5/...（零断链）
@@ -1243,17 +1387,26 @@ async function handle(req, env, ctx) {
 
   const activeGameKinds = gameKinds(game, BUILD.games)
 
-  // 6c. 索引列表页
+  // 6c. 索引列表页（支持 .md 与 Accept: text/markdown）
   if (sub[0] === 'list') {
     if (sub.length === 1) return redirect301(`${listPath(lang, game, GAMES[game].defaultKind)}`)
-    const kind = sub[1]
+    const rawKind = sub[1] || ''
+    const isMdExt = sub.length === 2 && rawKind.endsWith('.md')
+    const kind = isMdExt ? rawKind.slice(0, -3) : rawKind
     if (sub.length === 2 && activeGameKinds.includes(kind) && BUILD.games[game].counts[kind]) {
+      const asMd = isMdExt || (!isFrag && wantsMarkdown(req))
       return respond(req, env, ctx, async () => {
         const eff = effectiveLang(game, lang)
         const kName = kindLabel(kind, lang)
         const gName = gameName(game, lang)
-        const cnt = BUILD.games[game].counts[kind].toLocaleString('en-US')
+        const total = BUILD.games[game].counts[kind]
+        const cnt = total.toLocaleString('en-US')
         const title = `${kName} - ${gName} - ${t.site}`
+        if (asMd) {
+          const r = await env.ASSETS.fetch(new Request(`${origin}${BUILD.data}/list/${game}/${kind}.${eff}.html`))
+          if (!r.ok) return new Response('Not Found', { status: 404, headers: headers({ 'Content-Type': 'text/plain; charset=utf-8' }) })
+          return markdownResponse(listMarkdownFromHtml(await r.text(), game, kind, lang, total), lang, listPath(lang, game, kind))
+        }
         const kindTabs = activeGameKinds
           .filter((k) => BUILD.games[game].counts[k])
           .map((k) => k === kind ? `<strong>${esc(kindLabel(k, lang))}</strong>` : `<a href="${listPath(lang, game, k)}">${esc(kindLabel(k, lang))}</a>`)
@@ -1271,15 +1424,17 @@ async function handle(req, env, ctx) {
         const desc = t.listDesc ? t.listDesc(gName, kName, cnt) : `${gName} · ${kName} (${cnt})`
         const tpl = await shell(env, origin)
         const page = `<article class="article hub" data-list-game="${game}" data-list-kind="${kind}">${header}<div id="table-slot">${await r.text()}</div></article>`
+        const mdUrl = `${listPath(lang, game, kind)}.md`
         return html(fill(tpl, {
           lang, game, activeSection: 'list', path, title,
           head: headTags({
             lang, game, title, desc, path,
-            ld: listJsonLd(game, kind, lang, `${kName} - ${gName}`, desc, BUILD.games[game].counts[kind], path),
+            ld: listJsonLd(game, kind, lang, `${kName} - ${gName}`, desc, total, path),
+            md: mdUrl,
             ogType: 'website',
           }), page,
-        }), 200, { lang })
-      })
+        }), 200, { lang, varyAccept: true, extraLinks: [`<${mdUrl}>; rel="alternate"; type="text/markdown"`] })
+      }, { variant: asMd && !isMdExt ? 'md' : '', allowFrag: !isMdExt, varyAccept: !isMdExt && !isFrag })
     }
     return notFound(env, origin, lang, isFrag)
   }
@@ -1311,6 +1466,8 @@ async function handle(req, env, ctx) {
       if (isFrag) return fragJson({ title, game, activeSection: '', html: page })
       const desc = summary(paras(entry.text)[0] || '')
       const fullUrl = `${SITE}${entryPath(lang, game, kind, id)}`
+      const artRel = (kind === 'event' && entry.meta?.art) ? `${BUILD.data}/art/${encodeURIComponent(entry.meta.art)}.webp` : null
+      const ogImage = artRel ? { url: `${SITE}${artRel}`, width: 800, height: 320, alt: entry.evExtra?.a || entry.name } : null
       const tpl = await shell(env, origin)
       return html(fill(tpl, {
         lang, game, path, title,
@@ -1318,6 +1475,8 @@ async function handle(req, env, ctx) {
           lang, game, title, desc, path,
           ld: articleJsonLd(entry, game, kind, id, lang, fullUrl, desc),
           md: `${entryPath(lang, game, kind, id)}.md`,
+          ogImage,
+          preloadImage: artRel,
         }),
         page,
       }), 200, { lang, varyAccept: true, extraLinks: [`<${entryPath(lang, game, kind, id)}.md>; rel="alternate"; type="text/markdown"`] })

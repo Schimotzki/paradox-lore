@@ -276,26 +276,29 @@ def main():
 
     # ---------- 6. llms.txt ----------
     g = manifest["games"]
+    eu5_k = active_kinds("eu5")
     eu4_k = active_kinds("eu4")
     ck3_k = active_kinds("ck3")
     v3_k = active_kinds("v3")
+    mod_count = sum(len(GAMES[gid]["mods"]) for gid in ("eu5", "eu4", "ck3", "v3"))
     write_text(
         os.path.join(PUB, "llms.txt"),
         f"""# H2O's Paradox Mod Wiki / H2O 的 P 社 Mod 百科
 
-> Multilingual encyclopedia of {manifest['total']:,} historical description entries across six Paradox Interactive grand strategy mods by H2O (Wang Yufeng): Europa Universalis V ({g['eu5']['total']:,} entries, 11 languages), Europa Universalis IV ({g['eu4']['total']:,} entries, EN/ZH), Crusader Kings III ({g['ck3']['total']:,} entries, 9 languages), and Victoria 3 ({g['v3']['total']:,} entries, 11 languages). Unofficial fan project; not affiliated with Paradox Interactive.
+> Multilingual encyclopedia of {manifest['total']:,} historical description entries across {mod_count} Paradox Interactive grand strategy mods by H2O (Wang Yufeng): Europa Universalis V ({g['eu5']['total']:,} entries, 11 languages), Europa Universalis IV ({g['eu4']['total']:,} entries, EN/ZH), Crusader Kings III ({g['ck3']['total']:,} entries, 9 languages), and Victoria 3 ({g['v3']['total']:,} entries, 11 languages). Unofficial fan project; not affiliated with Paradox Interactive.
 
 ## URL Structure
 
 - Supported languages: {", ".join(LANG_CODES)}
 - Wiki Hub (all 4 games): {SITE}/{{lang}}/
-- EU5: {SITE}/{{lang}}/eu5/{{kind}}/{{id}}  (interactive map at {SITE}/{{lang}}/eu5/)
+- EU5: {SITE}/{{lang}}/eu5/{{kind}}/{{id}}  ({len(eu5_k)} kinds: {", ".join(eu5_k)}; interactive map at {SITE}/{{lang}}/eu5/)
 - EU4: {SITE}/{{lang}}/eu4/{{kind}}/{{id}}  ({len(eu4_k)} kinds: {", ".join(eu4_k)})
 - CK3: {SITE}/{{lang}}/ck3/{{kind}}/{{id}}  ({len(ck3_k)} kinds: {", ".join(ck3_k)})
 - Victoria 3: {SITE}/{{lang}}/v3/{{kind}}/{{id}}  ({len(v3_k)} kinds: {", ".join(v3_k)})
-- Category indexes (every entry linked, server-rendered): {SITE}/{{lang}}/{{game}}/list/{{kind}}
-- **AI Agent & Markdown access (recommended)**: Append `.md` to any article URL, OR send `Accept: text/markdown` to any article, game portal, or hub URL to receive clean, token-efficient Markdown directly (with `x-markdown-tokens` header). AI crawlers and agents are explicitly welcomed.
-- Changelogs across all 6 mods: {SITE}/{{lang}}/changelog
+- Category indexes (HTML & Markdown): {SITE}/{{lang}}/{{game}}/list/{{kind}} (append `.md` or send `Accept: text/markdown`)
+- Changelogs across all {mod_count} mods (HTML & Markdown): {SITE}/{{lang}}/changelog (or `{SITE}/{{lang}}/changelog.md`)
+- **AI Agent & Markdown access (recommended)**: Append `.md` to any article, category index, or changelog URL, OR send `Accept: text/markdown` to any article, category index, changelog, game portal, or hub URL to receive clean, token-efficient Markdown directly (with CJK-aware `x-markdown-tokens` header, canonical URL, Wikidata links, event artwork URLs, and related links). AI crawlers and agents are explicitly welcomed.
+- Machine discovery: `{SITE}/.well-known/api-catalog` (RFC 9727 linkset), `{SITE}/sitemap.xml`, `{SITE}/robots.txt`
 
 ## How to Contribute / Edit Entries (Humans & AI Agents)
 
@@ -305,17 +308,18 @@ Every entry welcomes factual fixes, expansions, and translation improvements —
 - **AI Agents**:
   1. Fetch the current entry as Markdown via `<article-url>.md` or `Accept: text/markdown`.
   2. Verify historical facts and draft the improved plain-text entry.
-  3. Open a Pull Request to `https://github.com/wangyufeng0615/paradox-lore` following `https://github.com/wangyufeng0615/paradox-lore/blob/main/contributions/README.md` (place a structured JSON proposal under `contributions/entries/<game>/<kind>/`), OR hand the revised text back to your user to paste into the web editor.
+  3. Open a Pull Request to `https://github.com/wangyufeng0615/paradox-lore` following the exact JSON schema in `https://github.com/wangyufeng0615/paradox-lore/blob/main/contributions/README.md` (under `contributions/entries/<game>/<kind>/`), OR hand the revised text back to your user to paste into the web editor.
 - Community review queue (open & merged edits): https://github.com/wangyufeng0615/paradox-lore/pulls
 
 ## Example Pages
 
 - Wiki Hub (EN / ZH): {SITE}/en/ , {SITE}/zh/
 - EU5 Interactive Map (EN / ZH): {SITE}/en/eu5/ , {SITE}/zh/eu5/
+- EU5 Historical Events Index (EN / ZH): {SITE}/en/eu5/list/event , {SITE}/zh/eu5/list/event
 - CK3 Portal (EN / ZH): {SITE}/en/ck3/ , {SITE}/zh/ck3/
 - EU4 Portal (EN / ZH): {SITE}/en/eu4/ , {SITE}/zh/eu4/
 - Victoria 3 Portal (EN / ZH): {SITE}/en/v3/ , {SITE}/zh/v3/
-- Sample Articles: {SITE}/en/eu5/location/paris , {SITE}/en/ck3/county/c_roma , {SITE}/en/eu4/province/183 , {SITE}/en/v3/state/STATE_SVEALAND
+- Sample Articles (append `.md` for Markdown): {SITE}/en/eu5/location/paris , {SITE}/en/eu5/event/he_figures.1116 , {SITE}/en/ck3/county/c_roma , {SITE}/en/eu4/province/183 , {SITE}/en/v3/state/STATE_SVEALAND
 
 ## Mods on Steam Workshop
 
