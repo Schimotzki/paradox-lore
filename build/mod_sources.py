@@ -27,6 +27,7 @@ READ_PATHS = {
     "eu5-location-descriptions": ["content", "data", "context"],
     "eu5-character-descriptions": ["data", "out", "translations"],
     "eu5-descriptions-expanded": ["data", "translations"],
+    "eu5-historical-echoes": ["data", "mod_template/main_menu/gfx/interface/illustrations/event/historical_echoes", "mod_template/in_game/common/scripted_triggers"],
     "eu4-province-descriptions": ["content", "data"],
     "ck3-descriptions-expanded": ["data", "translations"],
     "v3-descriptions-expanded": ["data", "translations"],

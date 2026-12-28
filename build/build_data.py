@@ -21,6 +21,7 @@ from collections import defaultdict
 
 import yaml
 
+import build_eu5_events
 import ck3_names
 import game_loc
 import mod_sources
@@ -40,6 +41,7 @@ CACHE = os.path.join(ROOT, "build", "cache")
 EU5_LOC_REPO = mod_sources.source_dir("eu5-location-descriptions")
 EU5_CHAR_REPO = mod_sources.source_dir("eu5-character-descriptions")
 EU5_EXP_REPO = mod_sources.source_dir("eu5-descriptions-expanded")
+EU5_EVENTS_REPO = mod_sources.source_dir("eu5-historical-echoes")
 EU4_REPO = mod_sources.source_dir("eu4-province-descriptions")
 CK3_REPO = mod_sources.source_dir("ck3-descriptions-expanded")
 V3_REPO = mod_sources.source_dir("v3-descriptions-expanded")
@@ -175,7 +177,7 @@ def load_credits(game):
     return credits
 
 
-def store_entry(meta_shards, tx_data, game, kind, eid, meta_obj, names_by_lang, texts_by_lang):
+def store_entry(meta_shards, tx_data, game, kind, eid, meta_obj, names_by_lang, texts_by_lang, extra_by_lang=None):
     bucket = bucket_of(game, kind)
     ekey = entry_key(game, kind, eid)
     h = fnv(ekey)
@@ -185,7 +187,8 @@ def store_entry(meta_shards, tx_data, game, kind, eid, meta_obj, names_by_lang, 
         ts = h % tx_shards(game, bucket, lang)
         nm = names_by_lang.get(lang) or names_by_lang.get("en") or names_by_lang.get("zh") or eid
         body = texts_by_lang.get(lang) or ""
-        tx_data[(game, lang, bucket)][ts][ekey] = [nm, body]
+        extra = extra_by_lang.get(lang) if extra_by_lang else None
+        tx_data[(game, lang, bucket)][ts][ekey] = [nm, body, extra] if extra is not None else [nm, body]
 
 
 # =====================================================================
@@ -656,7 +659,24 @@ def build_eu5(meta_shards, tx_data, search_rows, names_out):
     def named_tbl(kind, ids):
         return [[i, (entry_names.get((kind, i)) or {}).get("en", i), (entry_names.get((kind, i)) or {}).get("zh", i)] for i in ids]
 
-    eu5_kinds_count = {k: len(v) for k, v in entries_idx.items()} | {"location": len(locs_idx), "character": len(chars_idx)}
+    events_tbl = build_eu5_events.build_eu5_events(
+        he_repo=EU5_EVENTS_REPO,
+        root_dir=ROOT,
+        out_dir=OUT,
+        loc_map=loc_map,
+        resolve_loc_name=game_loc.resolve_name,
+        entry_names=entry_names,
+        eu5_ref=eu5_ref,
+        store_entry=store_entry,
+        meta_shards=meta_shards,
+        tx_data=tx_data,
+    )
+
+    eu5_kinds_count = {k: len(v) for k, v in entries_idx.items()} | {
+        "location": len(locs_idx),
+        "character": len(chars_idx),
+        "event": len(events_tbl["rows"]),
+    }
     eu5_index = {
         "kinds": eu5_kinds_count,
         "locs": locs_idx,
@@ -680,6 +700,7 @@ def build_eu5(meta_shards, tx_data, search_rows, names_out):
         "holyAt": holy_at,
         "entries": entries_idx,
         "chars": chars_idx,
+        "events": events_tbl,
     }
     write_json(os.path.join(OUT, "index.json"), eu5_index)
 
@@ -1409,7 +1430,7 @@ def main():
             f"{g}:{l}:{b}": tx_shards(g, b, l)
             for g in game_list
             for l in GAME_LANGS[g]
-            for b in (["location", "character", "other"] if g == "eu5" else ["all"])
+            for b in (["location", "character", "event", "other"] if g == "eu5" else ["all"])
         },
     }
     write_json(os.path.join(OUT, "manifest.json"), manifest)

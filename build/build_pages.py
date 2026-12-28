@@ -108,13 +108,32 @@ def main():
         write_text(os.path.join(list_root, "eu5", f"location.{lang}.html"), "".join(secs))
         list_files += 1
 
-    # EU5 character + 13 expanded kinds
+    # EU5 character + historical events + 13 expanded kinds
     all_ids[("eu5", "character")] = [c[0] for c in eu5_idx["chars"]]
+    ev_tbl = eu5_idx.get("events") or {}
+    ev_rows = ev_tbl.get("rows") or []
+    if ev_rows:
+        all_ids[("eu5", "event")] = [r[0] for r in ev_rows]
+        ev_packs = ev_tbl.get("packs") or []
+        for lang in GAME_LANGS["eu5"]:
+            groups = defaultdict(list)
+            for r in ev_rows:
+                pk = ev_packs[r[3]] if r[3] < len(ev_packs) else ["other", "其他", "Other"]
+                g_lbl = pk[1] if lang == "zh" else pk[2]
+                pri, alt = pick_name("eu5", "event", r[0], r[1], r[2], lang)
+                groups[(r[3], g_lbl)].append((f"event/{r[0]}", pri, alt))
+            secs = []
+            for (_, g_lbl), items in sorted(groups.items(), key=lambda x: x[0][0]):
+                items.sort(key=lambda x: x[1].casefold())
+                secs.append(f'<section class="hub-g"><h2>{esc(g_lbl)}</h2>{render_list_links(items, "eu5/", lang)}</section>')
+            write_text(os.path.join(list_root, "eu5", f"event.{lang}.html"), "".join(secs))
+            list_files += 1
+
     for kind, rows in eu5_idx["entries"].items():
         all_ids[("eu5", kind)] = [r[0] for r in rows]
 
     for kind in active_kinds("eu5", eu5_idx["entries"].keys()):
-        if kind == "location":
+        if kind in ("location", "event"):
             continue
         raw_rows = eu5_idx["chars"] if kind == "character" else eu5_idx["entries"].get(kind, [])
         for lang in GAME_LANGS["eu5"]:
@@ -304,6 +323,7 @@ Every entry welcomes factual fixes, expansions, and translation improvements —
 - EU5 Descriptions for Every Tile: https://steamcommunity.com/sharedfiles/filedetails/?id=3830305546
 - EU5 Descriptions for Every Historical Character: https://steamcommunity.com/sharedfiles/filedetails/?id=3833397845
 - EU5 Descriptions Expanded: https://steamcommunity.com/sharedfiles/filedetails/?id=3838927963
+- EU5 More Historical Events: https://steamcommunity.com/sharedfiles/filedetails/?id=3864936534
 - EU4 Province & Great Project Descriptions: https://steamcommunity.com/sharedfiles/filedetails/?id=3833082096
 - CK3 Descriptions Expanded: https://steamcommunity.com/sharedfiles/filedetails/?id=3846107142
 - Victoria 3 Descriptions Expanded: https://steamcommunity.com/sharedfiles/filedetails/?id=3845677160

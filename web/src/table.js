@@ -4,26 +4,43 @@ import { esc, ui } from './shared.js'
 const ROW_H = 34
 const OVERSCAN = 14
 
-export function mountTable(slot, { cols, rows, lang, onNavigate }) {
+export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, searchPlaceholder = null, initialSortCol = 0, rowHeight = ROW_H }) {
   const t = ui(lang)
   const collator = new Intl.Collator(lang === 'zh' ? 'zh-CN' : lang, { sensitivity: 'base', numeric: true })
-  let sortCol = 0
+  let sortCol = initialSortCol
   let sortDir = 1
   let globalQ = ''
   const colQ = cols.map(() => '')
+  const facetVals = (facets || []).map(() => '')
   let filtered = rows
 
   // 预计算每列小写值，避免筛选时重复分配字符串
   const lcCols = cols.map((_, ci) => rows.map((r) => String(r.v[ci] ?? '').toLowerCase()))
 
-  slot.innerHTML = `<div class="tbar">`
-    + `<input class="t-q" type="search" placeholder="${esc(t.filterAll)}" autocomplete="off" spellcheck="false" />`
+  const facetHtml = facets?.length
+    ? `<div class="tfacets">${facets.map((f, fi) => {
+        if (f.type === 'pills') {
+          const pills = f.options.map(([val, lbl, cnt]) =>
+            `<button type="button" class="fpill${val === '' ? ' on' : ''}" data-fci="${fi}" data-fv="${esc(val)}">${esc(lbl)}${cnt != null ? ` <span>${cnt}</span>` : ''}</button>`
+          ).join('')
+          return `<div class="fpills" role="group" aria-label="${esc(f.label)}">${pills}</div>`
+        }
+        const opts = f.options.map(([val, lbl, cnt]) =>
+          `<option value="${esc(val)}">${esc(lbl)}${cnt != null ? ` (${cnt})` : ''}</option>`
+        ).join('')
+        return `<select class="fsel" data-fci="${fi}" aria-label="${esc(f.label)}">${opts}</select>`
+      }).join('')}</div>`
+    : ''
+
+  slot.innerHTML = facetHtml
+    + `<div class="tbar">`
+    + `<input class="t-q" type="search" placeholder="${esc(searchPlaceholder || t.filterAll)}" autocomplete="off" spellcheck="false" />`
     + `<span class="t-cnt">${esc(t.rowsCount(rows.length, rows.length))}</span>`
     + `</div>`
     + `<div class="twrap"><table class="grid">`
     + `<thead>`
-    + `<tr class="heads">${cols.map((c, i) => `<th data-ci="${i}" class="${c.num ? 'num' : ''}">${esc(c.label)}<span class="sa"></span></th>`).join('')}</tr>`
-    + `<tr class="filters">${cols.map((c, i) => `<th><input data-fi="${i}" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(c.label)}" /></th>`).join('')}</tr>`
+    + `<tr class="heads">${cols.map((c, i) => `<th data-ci="${i}" class="${c.num ? 'num' : ''}${c.thumb ? ' th-thumb' : ''}">${esc(c.label)}<span class="sa"></span></th>`).join('')}</tr>`
+    + `<tr class="filters">${cols.map((c, i) => `<th>${c.thumb ? '' : `<input data-fi="${i}" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(c.label)}" />`}</th>`).join('')}</tr>`
     + `</thead><tbody></tbody>`
     + `</table></div>`
 
@@ -39,11 +56,21 @@ export function mountTable(slot, { cols, rows, lang, onNavigate }) {
       const q = colQ[i].trim().toLowerCase()
       if (q) activeCols.push([i, q])
     }
-    if (!gTerms.length && !activeCols.length) {
+    const activeFacets = []
+    if (facets) {
+      for (let fi = 0; fi < facets.length; fi++) {
+        if (facetVals[fi] !== '') activeFacets.push([facets[fi].key, facetVals[fi]])
+      }
+    }
+    if (!gTerms.length && !activeCols.length && !activeFacets.length) {
       filtered = rows.slice()
     } else {
       filtered = []
       outer: for (let ri = 0; ri < rows.length; ri++) {
+        for (let k = 0; k < activeFacets.length; k++) {
+          const [fk, fv] = activeFacets[k]
+          if (String(rows[ri].f?.[fk] ?? '') !== fv) continue outer
+        }
         for (let k = 0; k < activeCols.length; k++) {
           const [ci, q] = activeCols[k]
           if (!lcCols[ci][ri].includes(q)) continue outer
@@ -76,10 +103,10 @@ export function mountTable(slot, { cols, rows, lang, onNavigate }) {
     raf = 0
     const h = wrap.clientHeight || 560
     const top = wrap.scrollTop
-    const start = Math.max(0, Math.floor(top / ROW_H) - OVERSCAN)
-    const end = Math.min(filtered.length, Math.ceil((top + h) / ROW_H) + OVERSCAN)
-    const padTop = start * ROW_H
-    const padBot = Math.max(0, (filtered.length - end) * ROW_H)
+    const start = Math.max(0, Math.floor(top / rowHeight) - OVERSCAN)
+    const end = Math.min(filtered.length, Math.ceil((top + h) / rowHeight) + OVERSCAN)
+    const padTop = start * rowHeight
+    const padBot = Math.max(0, (filtered.length - end) * rowHeight)
     const out = []
     if (padTop > 0) out.push(`<tr class="pad" style="height:${padTop}px"><td colspan="${cols.length}"></td></tr>`)
     for (let i = start; i < end; i++) {
@@ -87,9 +114,15 @@ export function mountTable(slot, { cols, rows, lang, onNavigate }) {
       let rowHtml = `<tr data-h="${r.href}">`
       for (let ci = 0; ci < cols.length; ci++) {
         const val = r.v[ci] ?? ''
-        if (ci === 0) rowHtml += `<td class="nm"><a href="${r.href}">${esc(val)}</a></td>`
-        else if (cols[ci].link && r.links?.[ci]) rowHtml += `<td><a href="${r.links[ci]}">${esc(val)}</a></td>`
-        else rowHtml += `<td class="${cols[ci].num ? 'num' : ''}">${esc(val)}</td>`
+        if (cols[ci].thumb) {
+          rowHtml += `<td class="td-thumb">${val ? `<a href="${r.href}" tabindex="-1"><img class="ev-thumb" src="${esc(val)}" width="64" height="26" alt="" loading="lazy" decoding="async" /></a>` : ''}</td>`
+        } else if (cols[ci].primary || (ci === 0 && !cols[0].thumb)) {
+          rowHtml += `<td class="nm"><a href="${r.href}">${esc(val)}</a></td>`
+        } else if (cols[ci].link && r.links?.[ci]) {
+          rowHtml += `<td><a href="${r.links[ci]}">${esc(val)}</a></td>`
+        } else {
+          rowHtml += `<td class="${cols[ci].num ? 'num' : ''}">${esc(val)}</td>`
+        }
       }
       out.push(rowHtml + '</tr>')
     }
@@ -102,6 +135,20 @@ export function mountTable(slot, { cols, rows, lang, onNavigate }) {
   slot.querySelector('.t-q').addEventListener('input', (e) => { globalQ = e.target.value; debounced() })
   slot.querySelectorAll('tr.filters input').forEach((inp) => {
     inp.addEventListener('input', (e) => { colQ[Number(inp.dataset.fi)] = e.target.value; debounced() })
+  })
+  slot.querySelectorAll('.fpill[data-fci]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fi = Number(btn.dataset.fci)
+      facetVals[fi] = btn.dataset.fv
+      slot.querySelectorAll(`.fpill[data-fci="${fi}"]`).forEach((b) => b.classList.toggle('on', b === btn))
+      applyFilterAndSort()
+    })
+  })
+  slot.querySelectorAll('.fsel[data-fci]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      facetVals[Number(sel.dataset.fci)] = sel.value
+      applyFilterAndSort()
+    })
   })
   heads.forEach((th) => {
     th.addEventListener('click', () => {

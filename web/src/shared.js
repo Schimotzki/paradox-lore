@@ -35,9 +35,9 @@ export const GAMES = {
     id: 'eu5', prefix: 'eu5/', short: { zh: 'EU5', en: 'EU5' },
     name: { zh: '欧陆风云 5', en: 'Europa Universalis V', ja: 'Europa Universalis V', ko: '유로파 유니버설리스 V' },
     collection: '3838947253',
-    mods: ['3830305546', '3833397845', '3838927963'],
+    mods: ['3830305546', '3833397845', '3838927963', '3864936534'],
     defaultKind: 'location',
-    kinds: ['location', 'character', 'country', 'dynasty', 'culture', 'culture_group', 'language', 'language_family',
+    kinds: ['location', 'character', 'event', 'country', 'dynasty', 'culture', 'culture_group', 'language', 'language_family',
       'religion', 'religion_group', 'religious_school', 'religious_aspect', 'god', 'holy_site', 'chivalric_order'],
   },
   eu4: {
@@ -71,6 +71,7 @@ export const MODS = {
   3838927963: { game: 'eu5', repo: 'eu5-descriptions-expanded', ver: '1.5.0', zh: 'EU5 描述扩展：国家、文化、王朝及更多', en: 'EU5 Descriptions Expanded: Countries, Cultures, Dynasties & More',
     kinds: ['country', 'dynasty', 'culture', 'culture_group', 'language', 'language_family', 'religion', 'religion_group',
       'religious_school', 'religious_aspect', 'god', 'holy_site', 'chivalric_order'] },
+  3864936534: { game: 'eu5', repo: 'eu5-historical-echoes', ver: '1.0.0', zh: 'EU5 更多历史事件', en: 'EU5 More Historical Events', kinds: ['event'] },
   3833082096: { game: 'eu4', repo: 'eu4-province-descriptions', ver: '1.3.2', zh: 'EU4 每省历史与奇观介绍', en: 'EU4 Province & Great Project Descriptions', kinds: ['province', 'wonder'] },
   3846107142: { game: 'ck3', repo: 'ck3-descriptions-expanded', ver: '1.4.1', zh: 'CK3 更多词条描述', en: 'CK3 Descriptions Expanded', kinds: GAMES.ck3.kinds },
   3845677160: { game: 'v3', repo: 'v3-descriptions-expanded', ver: '1.3.0', zh: '维多利亚 3 更多词条描述', en: 'Victoria 3 Descriptions Expanded', kinds: GAMES.v3.kinds },
@@ -91,7 +92,8 @@ export const UI = {
     pages: '分页', prev: '上一页', next: '下一页',
     fallbackNotice: (avail) => `该模组暂未覆盖当前语言（已支持：${avail}），以下展示英文正文。`,
     siteDesc: 'H2O 制作的六款 P 社历史描述 Mod 全量多语种百科：涵盖《欧陆风云 5》《欧陆风云 4》《十字军之王 3》《维多利亚 3》共 66,907 条词条。',
-    eu5Lead: (n) => `收录 H2O 为《欧陆风云 5》制作的三款描述 Mod 全部 ${n.toLocaleString()} 篇条目（11 种官方语言），点击地图任意地块即可查看相关介绍。`,
+    eu5Lead: (n) => `收录 H2O 为《欧陆风云 5》制作的四款历史与描述 Mod 全部 ${n.toLocaleString()} 篇条目（11 种官方语言），涵盖地图词条与 2,300+ 历史事件古画。`,
+    evHistorical: '史实背景', evChoices: '事件抉择', evHistBadge: '史实选项', evArtSource: '画作档案', evAllPacks: '全部地区与主题', evAllEras: '全部时期', evSearchPlaceholder: '搜索事件名、国家、年份、画作或画家…',
     portalLead: (game, n, langs) => `收录《${game}》描述 Mod 全部 ${n.toLocaleString()} 篇词条（支持 ${langs} 种官方语言），支持分类浏览、筛选表格与站内词条互链。`,
     changelogDesc: '六款 P 社描述 Mod 历次更新的逐条正文对比。',
     pickHint: '点击地图上的任意地块，这里会列出模组里与它相关的全部条目。',
@@ -171,7 +173,8 @@ export const UI = {
     pages: 'Pages', prev: 'Previous', next: 'Next',
     fallbackNotice: (avail) => `This mod is not yet translated into this language (available: ${avail}). Showing English text.`,
     siteDesc: "Multilingual wiki of 66,907 historical descriptions across H2O's six Paradox grand strategy mods for EU5, EU4, CK3, and Victoria 3.",
-    eu5Lead: (n) => `All ${n.toLocaleString()} entries from H2O's three Europa Universalis V description mods in 11 official languages. Click any location on the map to explore.`,
+    eu5Lead: (n) => `All ${n.toLocaleString()} entries from H2O's four Europa Universalis V lore & event mods in 11 official languages, including interactive map entries and 2,300+ illustrated historical events.`,
+    evHistorical: 'Historical Context', evChoices: 'Event Choices', evHistBadge: 'Historical', evArtSource: 'Artwork archive', evAllPacks: 'All regions & themes', evAllEras: 'All eras', evSearchPlaceholder: 'Search events, countries, years, paintings, or artists…',
     portalLead: (game, n, langs) => `All ${n.toLocaleString()} entries from the ${game} description mod (${langs} languages), with category index, filterable tables and cross-links.`,
     changelogDesc: 'Entry-by-entry diffs across all six Paradox description mods.',
     pickHint: 'Click any location on the map to see every related mod entry.',
@@ -582,6 +585,7 @@ export const KINDS = {
   // EU5
   location: { zh: '地块', en: 'Locations', fr: 'Lieux', de: 'Orte', es: 'Ubicaciones', pt: 'Locais', pl: 'Lokacje', ru: 'Локации', tr: 'Konumlar', ja: 'ロケーション', ko: '지역' },
   character: { zh: '人物', en: 'Characters', fr: 'Personnages', de: 'Charaktere', es: 'Personajes', pt: 'Personagens', pl: 'Postacie', ru: 'Персонажи', tr: 'Karakterler', ja: '人物', ko: '인물' },
+  event: { zh: '历史事件', en: 'Historical Events', fr: 'Événements historiques', de: 'Historische Ereignisse', es: 'Eventos históricos', pt: 'Eventos históricos', pl: 'Wydarzenia historyczne', ru: 'Исторические события', tr: 'Tarihsel Olaylar', ja: '歴史イベント', ko: '역사 이벤트' },
   country: { zh: '国家', en: 'Countries', fr: 'Pays', de: 'Länder', es: 'Países', pt: 'Países', pl: 'Państwa', ru: 'Страны', tr: 'Ülkeler', ja: '国家', ko: '국가' },
   dynasty: { zh: '王朝', en: 'Dynasties', fr: 'Dynasties', de: 'Dynastien', es: 'Dinastías', pt: 'Dinastias', pl: 'Dynastie', ru: 'Династии', tr: 'Hanedanlar', ja: '王朝', ko: '왕조' },
   culture: { zh: '文化', en: 'Cultures', fr: 'Cultures', de: 'Kulturen', es: 'Culturas', pt: 'Culturas', pl: 'Kultury', ru: 'Культуры', tr: 'Kültürler', ja: '文化', ko: '문화' },
@@ -657,6 +661,11 @@ export const FIELDS = {
   starting_tier: { zh: '初始等级', en: 'Starting tier' },
   arable_land: { zh: '可耕地', en: 'Arable land' },
   wikidata: { zh: 'Wikidata', en: 'Wikidata' },
+  region_pack: { zh: '地区与主题', en: 'Region & Theme' },
+  era: { zh: '年代', en: 'Era / Years' },
+  character: { zh: '历史人物', en: 'Historical figure' },
+  artwork: { zh: '配图画作', en: 'Artwork' },
+  artist: { zh: '画家', en: 'Artist' },
 }
 
 export const RELS = {
@@ -674,6 +683,7 @@ export const RELS = {
   states: { zh: '包含州 / 相关州', en: 'States' },
   hubs: { zh: '州内城市与枢纽', en: 'Cities & hubs' },
   traits: { zh: '州特质', en: 'State traits' },
+  related_locations: { zh: '相关地点', en: 'Related locations' },
 }
 
 export const humanizeKind = (k) => String(k || '').split('_').filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join(' ')
@@ -701,7 +711,7 @@ export function modKinds(mid, buildGames = null) {
   if (!g) return m.kinds || []
   if (g.mods.length === 1) return gameKinds(m.game, buildGames)
   if (String(mid) === '3838927963') {
-    return gameKinds('eu5', buildGames).filter((k) => k !== 'location' && k !== 'character')
+    return gameKinds('eu5', buildGames).filter((k) => k !== 'location' && k !== 'character' && k !== 'event')
   }
   return m.kinds || []
 }
@@ -720,7 +730,12 @@ export function fnv(s) {
 }
 
 export function bucketOf(game, kind) {
-  if (game === 'eu5') return kind === 'location' ? 'location' : kind === 'character' ? 'character' : 'other'
+  if (game === 'eu5') {
+    if (kind === 'location') return 'location'
+    if (kind === 'character') return 'character'
+    if (kind === 'event') return 'event'
+    return 'other'
+  }
   return 'all'
 }
 

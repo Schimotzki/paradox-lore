@@ -64,6 +64,10 @@ def main():
     })
     count += 1
 
+    if eu5.get("events"):
+        write_json(os.path.join(OUT, "eu5", "event.json"), eu5["events"])
+        count += 1
+
     for kind, rows in eu5["entries"].items():
         write_json(os.path.join(OUT, "eu5", f"{kind}.json"), [[r[0], r[1], r[2]] for r in rows])
         count += 1

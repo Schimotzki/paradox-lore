@@ -297,6 +297,55 @@ async function initTable(root = document) {
         const v = [pri, alt, c[4] || '', cn, dy, cu]
         return { href: entryPath(LANG, 'eu5', 'character', c[0]), v, hay: v.join(' ').toLowerCase() + ' ' + c[0] }
       })
+    } else if (g === 'eu5' && k === 'event') {
+      const packCnt = new Map(), eraCnt = new Map()
+      for (const r of raw.rows) {
+        packCnt.set(r[3], (packCnt.get(r[3]) || 0) + 1)
+        eraCnt.set(r[4], (eraCnt.get(r[4]) || 0) + 1)
+      }
+      const facets = [
+        {
+          type: 'pills', key: 'p', label: fieldLabel('region_pack', LANG),
+          options: [
+            ['', T.evAllPacks || (isZh ? '全部' : 'All'), raw.rows.length],
+            ...raw.packs.map((p, idx) => [String(idx), isZh ? p[1] : p[2], packCnt.get(idx) || 0]).filter((x) => x[2] > 0),
+          ],
+        },
+        {
+          type: 'select', key: 'e', label: fieldLabel('era', LANG),
+          options: [
+            ['', T.evAllEras || (isZh ? '全部时期' : 'All eras'), raw.rows.length],
+            ...raw.eras.map((e, idx) => [String(idx), isZh ? e[1] : e[2], eraCnt.get(idx) || 0]).filter((x) => x[2] > 0),
+          ],
+        },
+      ]
+      cols = [
+        { label: '', thumb: true },
+        { label: kindLabel('event', LANG), primary: true },
+        { label: fieldLabel('region_pack', LANG) },
+        { label: fieldLabel('era', LANG) },
+        { label: fieldLabel('country', LANG) },
+        { label: fieldLabel('artwork', LANG) },
+      ]
+      rows = raw.rows.map((r) => {
+        const [pri, alt] = pickLocal(nmMap, 'event', r[0], r[1], r[2])
+        const pk = raw.packs[r[3]] ? (isZh ? raw.packs[r[3]][1] : raw.packs[r[3]][2]) : ''
+        const yr = r[5] || (raw.eras[r[4]] ? (isZh ? raw.eras[r[4]][1] : raw.eras[r[4]][2]) : '')
+        const tags = isZh ? (r[7] || r[6] || '') : (r[6] || r[7] || '')
+        const artTitle = isZh ? (r[9] || r[8] || '') : (r[8] || r[9] || '')
+        const artist = isZh ? (r[11] || r[10] || '') : (r[10] || r[11] || '')
+        const artDisp = artist ? `${artTitle} · ${artist}` : artTitle
+        const thumb = r[12] ? `${DATA}/art/${encodeURIComponent(r[12])}.webp` : ''
+        const v = [thumb, pri, pk, yr, tags, artDisp]
+        const hay = [pri, alt, r[1], r[2], pk, yr, r[6], r[7], r[8], r[9], r[10], r[11], r[0]].filter(Boolean).join(' ').toLowerCase()
+        return { href: entryPath(LANG, 'eu5', 'event', r[0]), v, f: { p: r[3], e: r[4] }, hay }
+      })
+      mountTable(slot, {
+        cols, rows, lang: LANG, onNavigate: softNav, facets,
+        searchPlaceholder: T.evSearchPlaceholder || (isZh ? '搜索事件名、国家、年份、画作或画家…' : 'Search events, countries, years, paintings, or artists…'),
+        initialSortCol: 1, rowHeight: 38,
+      })
+      return
     } else if (g === 'eu5') {
       cols = [{ label: kindLabel(k, LANG) }, { label: isZh ? 'English' : 'Alt' }, { label: fieldLabel('id', LANG) }]
       rows = raw.map((r) => {

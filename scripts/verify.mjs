@@ -124,6 +124,27 @@ const checks = [
     const r2 = await get('/en/eu5/location/aabenraa')
     assert.equal(r2.status, 200)
     assert.ok(r2.text.includes('/en/eu5/country/DAN'), 'aabenraa should link to /en/eu5/country/DAN')
+    // EU5 More Historical Events (3864936534) 列表、正文、全幅古画 WebP 与 Markdown 校验
+    for (const lang of ['zh', 'en', 'fr', 'ja']) {
+      const evList = await get(`/${lang}/eu5/list/event`)
+      assert.equal(evList.status, 200, `eu5 event list ${lang}`)
+      assert.ok(evList.text.includes(`/${lang}/eu5/event/`), `eu5 event list links in ${lang}`)
+      const evArt = await get(`/${lang}/eu5/event/he_figures.1116`)
+      assert.equal(evArt.status, 200, `eu5 event he_figures.1116 ${lang}`)
+      assert.ok(evArt.text.includes('class="ev-art"') && evArt.text.includes('.webp"'), `event artwork banner in ${lang}`)
+      assert.ok(evArt.text.includes('class="ev-hist"') && evArt.text.includes('class="ev-opts"'), `event hist & opts in ${lang}`)
+      assert.ok(!evArt.text.includes('[ROOT.') && !evArt.text.includes('#color_'), `no raw script leak in event ${lang}`)
+      assert.ok(evArt.text.includes('3864936534'), `event links Workshop 3864936534 in ${lang}`)
+    }
+    const evZh = await get('/zh/eu5/event/he_figures.1116')
+    const artSrc = evZh.text.match(/<figure class="ev-art"><img src="([^"]+)"/)?.[1]
+    assert.ok(artSrc && artSrc.endsWith('.webp'), 'event artwork src extracted')
+    const artRes = await request(artSrc, {}, 'buffer')
+    assert.equal(artRes.status, 200, `event artwork ${artSrc} returns 200`)
+    assert.ok(artRes.buf.byteLength > 2000, 'event artwork WebP non-empty')
+    const evMd = await get('/zh/eu5/event/he_figures.1116.md')
+    assert.equal(evMd.status, 200)
+    assert.ok(evMd.text.includes('3864936534') && evMd.text.startsWith('# '), 'event .md export works')
   },
   // 5. EU4 门户 + 省份 + 奇观 + 非中英回退提示
   async () => {

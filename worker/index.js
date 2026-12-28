@@ -253,7 +253,8 @@ async function entryData(env, origin, game, kind, id, lang) {
   if (!meta) return null
   const name = tx?.[0] || pickPair(meta.n?.en, meta.n?.zh, lang) || id
   const text = tx?.[1] || ''
-  return { meta, name, text, effLang: eff, isFallback: eff !== lang }
+  const evExtra = tx?.[2] || null
+  return { meta, name, text, evExtra, effLang: eff, isFallback: eff !== lang }
 }
 
 function langSwitcherHtml(lang, pathWithoutLang) {
@@ -409,7 +410,7 @@ function sourceOf(s) {
 const colon = (lang) => (lang === 'zh' || lang === 'ja' ? '：' : ': ')
 
 function articleHtml(entry, game, kind, id, lang) {
-  const { meta, name, text, isFallback } = entry
+  const { meta, name, text, evExtra, isFallback } = entry
   const t = ui(lang)
   const kName = kindLabel(kind, lang)
   const gHome = gameHomePath(lang, game)
@@ -438,7 +439,22 @@ function articleHtml(entry, game, kind, id, lang) {
     ? `<aside class="infobox"><div class="ib-title">${esc(name)}</div>${locator}${rows ? `<table>${rows}</table>` : ''}${onMap}</aside>`
     : ''
 
-  const body = paras(text).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('')
+  let evBanner = ''
+  if (kind === 'event' && meta.art) {
+    const cap = evExtra?.a || ''
+    const srcLink = meta.art_url ? ` <a class="ev-art-src" href="${esc(meta.art_url)}" target="_blank" rel="noopener">${esc(t.evArtSource || 'Artwork archive')} ↗</a>` : ''
+    evBanner = `<figure class="ev-art">`
+      + `<img src="${BUILD.data}/art/${encodeURIComponent(meta.art)}.webp" width="800" height="320" alt="${esc(name)}" decoding="async" fetchpriority="high" />`
+      + (cap ? `<figcaption>${esc(cap)}${srcLink}</figcaption>` : '')
+      + `</figure>`
+  }
+  const evHist = (kind === 'event' && evExtra?.h)
+    ? `<section class="ev-hist"><h2>${esc(t.evHistorical || (lang === 'zh' ? '史实背景' : 'Historical Context'))}</h2>${paras(evExtra.h).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('')}</section>`
+    : ''
+  const evOpts = (kind === 'event' && evExtra?.o?.length)
+    ? `<section class="ev-opts"><h2>${esc(t.evChoices || (lang === 'zh' ? '事件抉择' : 'Event Choices'))}</h2><ul>${evExtra.o.map(([lbl, isH]) => `<li><span>${esc(lbl)}</span>${isH ? `<em class="ev-hbadge">${esc(t.evHistBadge || (lang === 'zh' ? '史实选项' : 'Historical'))}</em>` : ''}</li>`).join('')}</ul></section>`
+    : ''
+  const body = evBanner + paras(text).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('') + evHist + evOpts
 
   const rels = (meta.r || []).map(([rkey, items]) => {
     if (!items?.length) return ''
@@ -504,7 +520,7 @@ function articleHtml(entry, game, kind, id, lang) {
 }
 
 function articleMarkdown(entry, game, kind, id, lang) {
-  const { meta, name, text } = entry
+  const { meta, name, text, evExtra } = entry
   const t = ui(lang)
   const lines = [`# ${name}`, '']
   const otherName = lang === 'zh' ? meta.n?.en : meta.n?.zh
@@ -514,6 +530,17 @@ function articleMarkdown(entry, game, kind, id, lang) {
     lines.push(`- **${fieldLabel(fk, lang)}**: ${pickPair(enV, zhV, lang)}`)
   }
   lines.push('', markdownLinks(text, lang, game), '')
+  if (evExtra?.h) {
+    lines.push(`## ${t.evHistorical || 'Historical Context'}`, '', markdownLinks(evExtra.h, lang, game), '')
+  }
+  if (evExtra?.a) {
+    lines.push(`> ${evExtra.a}`, '')
+  }
+  if (evExtra?.o?.length) {
+    lines.push(`## ${t.evChoices || 'Event Choices'}`, '')
+    for (const [lbl, isH] of evExtra.o) lines.push(`- ${lbl}${isH ? ' *(historical)*' : ''}`)
+    lines.push('')
+  }
   const srcList = (meta.s || []).map(sourceOf).filter(Boolean)
   if (srcList.length) {
     lines.push(`## ${t.sources}`, '')

@@ -44,9 +44,9 @@ GAMES = {
             "ja": "Europa Universalis V", "ko": "Europa Universalis V",
         },
         "collection": "3838947253",
-        "mods": ["3830305546", "3833397845", "3838927963"],
+        "mods": ["3830305546", "3833397845", "3838927963", "3864936534"],
         "kinds": [
-            "location", "character", "country", "dynasty", "culture", "culture_group",
+            "location", "character", "event", "country", "dynasty", "culture", "culture_group",
             "language", "language_family", "religion", "religion_group",
             "religious_school", "religious_aspect", "god", "holy_site", "chivalric_order",
         ],
@@ -99,6 +99,7 @@ KIND_LABELS = {
     # EU5
     "location": {"zh": "地块", "en": "Locations", "fr": "Lieux", "de": "Orte", "es": "Ubicaciones", "pt": "Locais", "pl": "Lokacje", "ru": "Локации", "tr": "Konumlar", "ja": "ロケーション", "ko": "지역"},
     "character": {"zh": "人物", "en": "Characters", "fr": "Personnages", "de": "Charaktere", "es": "Personajes", "pt": "Personagens", "pl": "Postacie", "ru": "Персонажи", "tr": "Karakterler", "ja": "人物", "ko": "인물"},
+    "event": {"zh": "历史事件", "en": "Historical Events", "fr": "Événements historiques", "de": "Historische Ereignisse", "es": "Eventos históricos", "pt": "Eventos históricos", "pl": "Wydarzenia historyczne", "ru": "Исторические события", "tr": "Tarihsel Olaylar", "ja": "歴史イベント", "ko": "역사 이벤트"},
     "country": {"zh": "国家", "en": "Countries", "fr": "Pays", "de": "Länder", "es": "Países", "pt": "Países", "pl": "Państwa", "ru": "Страны", "tr": "Ülkeler", "ja": "国家", "ko": "국가"},
     "dynasty": {"zh": "王朝", "en": "Dynasties", "fr": "Dynasties", "de": "Dynastien", "es": "Dinastías", "pt": "Dinastias", "pl": "Dynastie", "ru": "Династии", "tr": "Hanedanlar", "ja": "王朝", "ko": "왕조"},
     "culture": {"zh": "文化", "en": "Cultures", "fr": "Cultures", "de": "Kulturen", "es": "Culturas", "pt": "Culturas", "pl": "Kultury", "ru": "Культуры", "tr": "Kültürler", "ja": "文化", "ko": "문화"},
@@ -185,6 +186,11 @@ MODS = {
             "god", "holy_site", "chivalric_order",
         ],
     },
+    "3864936534": {
+        "game": "eu5", "repo": "eu5-historical-echoes", "version": "1.0.0",
+        "zh": "EU5 更多历史事件", "en": "EU5 More Historical Events",
+        "kinds": ["event"],
+    },
     "3833082096": {
         "game": "eu4", "repo": "eu4-province-descriptions", "version": "1.3.2",
         "zh": "EU4 每省历史与奇观介绍", "en": "EU4 Province & Great Project Descriptions",
@@ -209,6 +215,8 @@ def bucket_of(game, kind):
             return "location"
         if kind == "character":
             return "character"
+        if kind == "event":
+            return "event"
         return "other"
     return "all"
 
@@ -216,6 +224,7 @@ def bucket_of(game, kind):
 META_SHARDS = {
     ("eu5", "location"): 128,
     ("eu5", "character"): 32,
+    ("eu5", "event"): 16,
     ("eu5", "other"): 32,
     ("eu4", "all"): 16,
     ("ck3", "all"): 32,

@@ -19,7 +19,7 @@ MOD_ROOT = os.path.dirname(ROOT)
 ENTRIES = os.path.join(ROOT, "changelog", "entries.json")
 ID_PREFIX = {
     "eu5-location-descriptions": "tiles", "eu5-character-descriptions": "characters",
-    "eu5-descriptions-expanded": "expanded", "eu4-province-descriptions": "eu4",
+    "eu5-descriptions-expanded": "expanded", "eu5-historical-echoes": "events", "eu4-province-descriptions": "eu4",
     "ck3-descriptions-expanded": "ck3", "v3-descriptions-expanded": "v3",
 }
 # 工坊更新历史所在文件（按优先级）
