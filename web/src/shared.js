@@ -83,7 +83,7 @@ export const UI = {
   zh: {
     site: 'H2O 的 P 社 Mod 百科', list: '条目索引', random: '随机', changelog: '更新日志', search: '跨四作搜索词条…',
     allGames: '全部', sources: '参考资料', from: '出自模组', onMap: '在地图上查看', community: '社区贡献',
-    notfound: '没有找到这个条目', workshop: '创意工坊', collection: 'EU5 三件套合集', home: '首页',
+    notfound: '没有找到这个条目', workshop: '创意工坊', subscribeSteam: 'Steam 订阅 Mod', collection: 'EU5 三件套合集', home: '首页',
     map: '地图', mapLoading: '正在加载矢量地图', mapDetails: '正在加载矢量地图', mapDetailError: '矢量图层暂时无法载入', mapTilesLoading: '正在加载地块图层', openMap: '交互地图', openPortal: '进入百科',
     mapFinding: '正在查询地块', mapEmpty: '这里没有地块', mapPickError: '查询失败，点击地块可重试',
     zoomIn: '放大地图', zoomOut: '缩小地图', coast: '海岸线：Natural Earth',
@@ -164,7 +164,7 @@ export const UI = {
   en: {
     site: "H2O's Paradox Mod Wiki", list: 'Index', random: 'Random', changelog: 'Changelog', search: 'Search all 4 games…',
     allGames: 'All', sources: 'References', from: 'From the mod', onMap: 'View on map', community: 'Community',
-    notfound: 'No such entry', workshop: 'Steam Workshop', collection: 'EU5 Mod Collection', home: 'Home',
+    notfound: 'No such entry', workshop: 'Steam Workshop', subscribeSteam: 'Subscribe on Steam', collection: 'EU5 Mod Collection', home: 'Home',
     map: 'Map', mapLoading: 'Loading vector map', mapDetails: 'Loading vector map', mapDetailError: 'Vector layers unavailable', mapTilesLoading: 'Loading map tiles', openMap: 'Interactive map', openPortal: 'Open wiki',
     mapFinding: 'Looking up location', mapEmpty: 'No location here', mapPickError: 'Lookup failed. Click to retry.',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', coast: 'Coastlines: Natural Earth',
@@ -245,7 +245,7 @@ export const UI = {
   fr: {
     site: 'Wiki Mods Paradox de H2O', list: 'Index', random: 'Aléatoire', changelog: 'Journal', search: 'Rechercher (4 jeux)…',
     allGames: 'Tous', sources: 'Sources', from: 'Issu du mod', onMap: 'Voir sur la carte', community: 'Communauté',
-    notfound: 'Article introuvable', workshop: 'Steam Workshop', collection: 'Collection EU5', home: 'Accueil',
+    notfound: 'Article introuvable', workshop: 'Steam Workshop', subscribeSteam: 'S’abonner sur Steam', collection: 'Collection EU5', home: 'Accueil',
     map: 'Carte', entriesN: 'articles', readMore: "Lire l'article", more: 'Tout afficher',
     fallbackNotice: (avail) => `Ce mod n'est pas encore traduit dans cette langue (disponible : ${avail}). Texte affiché en anglais.`,
     noresult: 'Aucun résultat', loading: 'Chargement', filterAll: 'Filtrer…', browseAll: 'Tout voir',
@@ -282,7 +282,7 @@ export const UI = {
   de: {
     site: 'H2Os Paradox-Mod-Wiki', list: 'Index', random: 'Zufällig', changelog: 'Änderungen', search: 'Alle 4 Spiele durchsuchen…',
     allGames: 'Alle', sources: 'Quellen', from: 'Aus dem Mod', onMap: 'Auf Karte zeigen', community: 'Community',
-    notfound: 'Eintrag nicht gefunden', workshop: 'Steam Workshop', collection: 'EU5-Kollektion', home: 'Start',
+    notfound: 'Eintrag nicht gefunden', workshop: 'Steam Workshop', subscribeSteam: 'Auf Steam abonnieren', collection: 'EU5-Kollektion', home: 'Start',
     map: 'Karte', entriesN: 'Einträge', readMore: 'Weiterlesen', more: 'Alle anzeigen',
     fallbackNotice: (avail) => `Dieser Mod ist in dieser Sprache noch nicht verfügbar (${avail}). Englischer Text wird angezeigt.`,
     noresult: 'Keine Treffer', loading: 'Laden', filterAll: 'Filtern…', browseAll: 'Alle anzeigen',
@@ -319,7 +319,7 @@ export const UI = {
   es: {
     site: 'Wiki de Mods Paradox de H2O', list: 'Índice', random: 'Aleatorio', changelog: 'Cambios', search: 'Buscar en los 4 juegos…',
     allGames: 'Todos', sources: 'Referencias', from: 'Del mod', onMap: 'Ver en el mapa', community: 'Comunidad',
-    notfound: 'Entrada no encontrada', workshop: 'Steam Workshop', collection: 'Colección EU5', home: 'Inicio',
+    notfound: 'Entrada no encontrada', workshop: 'Steam Workshop', subscribeSteam: 'Suscribirse en Steam', collection: 'Colección EU5', home: 'Inicio',
     map: 'Mapa', entriesN: 'entradas', readMore: 'Leer completo', more: 'Mostrar todo',
     fallbackNotice: (avail) => `Este mod aún no está traducido a este idioma (disponible: ${avail}). Mostrando texto en inglés.`,
     noresult: 'Sin resultados', loading: 'Cargando', filterAll: 'Filtrar…', browseAll: 'Ver todo',
@@ -356,7 +356,7 @@ export const UI = {
   pt: {
     site: 'Wiki de Mods Paradox de H2O', list: 'Índice', random: 'Aleatório', changelog: 'Alterações', search: 'Buscar nos 4 jogos…',
     allGames: 'Todos', sources: 'Referências', from: 'Do mod', onMap: 'Ver no mapa', community: 'Comunidade',
-    notfound: 'Artigo não encontrado', workshop: 'Steam Workshop', collection: 'Coleção EU5', home: 'Início',
+    notfound: 'Artigo não encontrado', workshop: 'Steam Workshop', subscribeSteam: 'Inscrever-se no Steam', collection: 'Coleção EU5', home: 'Início',
     map: 'Mapa', entriesN: 'artigos', readMore: 'Ler completo', more: 'Mostrar tudo',
     fallbackNotice: (avail) => `Este mod ainda não está disponível neste idioma (disponível: ${avail}). Exibindo texto em inglês.`,
     noresult: 'Nenhum resultado', loading: 'Carregando', filterAll: 'Filtrar…', browseAll: 'Ver tudo',
@@ -393,7 +393,7 @@ export const UI = {
   pl: {
     site: 'Wiki Modów Paradox H2O', list: 'Indeks', random: 'Losowy', changelog: 'Zmiany', search: 'Szukaj w 4 grach…',
     allGames: 'Wszystkie', sources: 'Źródła', from: 'Z moda', onMap: 'Zobacz na mapie', community: 'Społeczność',
-    notfound: 'Nie znaleziono wpisu', workshop: 'Steam Workshop', collection: 'Kolekcja EU5', home: 'Start',
+    notfound: 'Nie znaleziono wpisu', workshop: 'Steam Workshop', subscribeSteam: 'Subskrybuj na Steam', collection: 'Kolekcja EU5', home: 'Start',
     map: 'Mapa', entriesN: 'wpisów', readMore: 'Czytaj całość', more: 'Pokaż wszystko',
     fallbackNotice: (avail) => `Ten mod nie jest jeszcze przetłumaczony na ten język (dostępne: ${avail}). Wyświetlono tekst angielski.`,
     noresult: 'Brak wyników', loading: 'Ładowanie', filterAll: 'Filtruj…', browseAll: 'Zobacz wszystkie',
@@ -430,7 +430,7 @@ export const UI = {
   ru: {
     site: 'Вики модов Paradox от H2O', list: 'Индекс', random: 'Случайная', changelog: 'Обновления', search: 'Поиск по 4 играм…',
     allGames: 'Все', sources: 'Источники', from: 'Из мода', onMap: 'На карте', community: 'Сообщество',
-    notfound: 'Статья не найдена', workshop: 'Steam Workshop', collection: 'Коллекция EU5', home: 'Главная',
+    notfound: 'Статья не найдена', workshop: 'Steam Workshop', subscribeSteam: 'Подписаться в Steam', collection: 'Коллекция EU5', home: 'Главная',
     map: 'Карта', entriesN: 'статей', readMore: 'Читать полностью', more: 'Показать все',
     fallbackNotice: (avail) => `Этот мод пока не переведён на этот язык (доступно: ${avail}). Показан английский текст.`,
     noresult: 'Ничего не найдено', loading: 'Загрузка', filterAll: 'Фильтр…', browseAll: 'Смотреть все',
@@ -467,7 +467,7 @@ export const UI = {
   tr: {
     site: 'H2O Paradox Mod Vikisi', list: 'Dizin', random: 'Rastgele', changelog: 'Değişiklikler', search: '4 oyunda ara…',
     allGames: 'Tümü', sources: 'Kaynaklar', from: 'Mod', onMap: 'Haritada gör', community: 'Topluluk',
-    notfound: 'Madde bulunamadı', workshop: 'Steam Atölye', collection: 'EU5 Koleksiyonu', home: 'Ana Sayfa',
+    notfound: 'Madde bulunamadı', workshop: 'Steam Atölye', subscribeSteam: 'Steam’de Abone Ol', collection: 'EU5 Koleksiyonu', home: 'Ana Sayfa',
     map: 'Harita', entriesN: 'madde', readMore: 'Tamamını oku', more: 'Tümünü göster',
     fallbackNotice: (avail) => `Bu mod henüz bu dile çevrilmedi (mevcut: ${avail}). İngilizce metin gösteriliyor.`,
     noresult: 'Sonuç bulunamadı', loading: 'Yükleniyor', filterAll: 'Filtrele…', browseAll: 'Tümünü gör',
@@ -504,7 +504,7 @@ export const UI = {
   ja: {
     site: 'H2O Paradox Mod Wiki', list: '索引', random: 'ランダム', changelog: '更新履歴', search: '4作品を横断検索…',
     allGames: 'すべて', sources: '出典', from: '収録MOD', onMap: '地図で見る', community: 'コミュニティ',
-    notfound: '記事が見つかりません', workshop: 'Steam ワークショップ', collection: 'EU5 コレクション', home: 'ホーム',
+    notfound: '記事が見つかりません', workshop: 'Steam ワークショップ', subscribeSteam: 'Steam でサブスクライブ', collection: 'EU5 コレクション', home: 'ホーム',
     map: '地図', entriesN: '件', readMore: '全文を読む', more: 'すべて表示',
     fallbackNotice: (avail) => `このMODは現在この言語に未対応です（対応：${avail}）。英語本文を表示しています。`,
     noresult: '一致する記事がありません', loading: '読み込み中', filterAll: '絞り込み…', browseAll: '一覧を見る',
@@ -541,7 +541,7 @@ export const UI = {
   ko: {
     site: 'H2O 패러독스 모드 위키', list: '색인', random: '무작위', changelog: '변경 기록', search: '4개 게임 통합 검색…',
     allGames: '전체', sources: '참고 자료', from: '수록 모드', onMap: '지도에서 보기', community: '커뮤니티',
-    notfound: '항목을 찾을 수 없습니다', workshop: 'Steam 창작마당', collection: 'EU5 모음집', home: '홈',
+    notfound: '항목을 찾을 수 없습니다', workshop: 'Steam 창작마당', subscribeSteam: 'Steam에서 구독', collection: 'EU5 모음집', home: '홈',
     map: '지도', entriesN: '항목', readMore: '전문 보기', more: '모두 보기',
     fallbackNotice: (avail) => `이 모드는 아직 해당 언어를 지원하지 않습니다(지원: ${avail}). 영문 본문을 표시합니다.`,
     noresult: '검색 결과 없음', loading: '불러오는 중', filterAll: '필터…', browseAll: '전체 보기',

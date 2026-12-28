@@ -205,6 +205,15 @@ if (existsSync(keyPath)) {
   if (/^[0-9a-f]{32}$/i.test(k)) writeFileSync(join(DIST, `${k}.txt`), k)
 }
 
+const EU5_EVENT_COVER_PREFS = ['xf_1116_delacroix_liberty', 'longitude_orrery_wright', 'hokusai_great_wave', 'constantinople_bosphorus']
+const artDir = join(dataPath, 'art')
+let eu5EventCover = null
+if (existsSync(artDir)) {
+  const arts = readdirSync(artDir).filter((f) => f.endsWith('.webp')).sort()
+  const preferred = EU5_EVENT_COVER_PREFS.find((stem) => arts.includes(`${stem}.webp`))
+  eu5EventCover = preferred || (arts[0] ? arts[0].slice(0, -5) : null)
+}
+
 writeFileSync(
   new URL('../worker/build-info.js', import.meta.url),
   `// 由 scripts/finalize.mjs 生成，勿手改\nexport const BUILD = ${JSON.stringify({
@@ -214,6 +223,7 @@ writeFileSync(
     metaShards: manifest.metaShards,
     txShards: manifest.txShards,
     kinds: manifest.games.eu5.counts,
+    eu5EventCover,
     packed: PACK,
     map,
   }, null, 2)}\n`,

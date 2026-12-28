@@ -730,10 +730,57 @@ html[lang="fr"], html[lang="de"], html[lang="es"], html[lang="pt-BR"], html[lang
 .edit-notice.compact p { font-size: 13px; line-height: 1.55; }
 .edit-notice.compact .en-actions { width: 100%; }
 
+/* 索引列表顶栏与克制醒目的 Steam 创意工坊直达按钮 */
+.list-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line2);
+}
+.list-head h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.steam-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1.25;
+  color: #fff;
+  background: linear-gradient(135deg, #2a475e, #1b2838);
+  border: 1px solid #1b2838;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(27, 40, 56, 0.2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.steam-cta:hover {
+  color: #fff;
+  text-decoration: none;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(27, 40, 56, 0.3);
+}
+.steam-cta:active { transform: translateY(0); }
+.steam-cta .cta-ico { flex: none; }
+.steam-cta .cta-ext { font-size: 12px; opacity: 0.82; line-height: 1; }
+
 @media (max-width: 640px) {
   .art-head { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .art-act { width: 100%; }
-  .art-act .edit-cta { flex: 1; }
+  .art-act { width: 100%; flex-wrap: wrap; }
+  .art-act .steam-cta, .art-act .edit-cta { flex: 1 1 auto; }
+  .list-head { align-items: flex-start; }
   .en-actions { width: 100%; }
   .en-actions .edit-cta, .en-actions .en-btn { flex: 1; }
 }
@@ -877,7 +924,7 @@ html[lang="fr"], html[lang="de"], html[lang="es"], html[lang="pt-BR"], html[lang
   }
 }
 @media print {
-  #top, #nprog, .skip-link, .art-act, .edit-notice, .contrib-strip, .hub-kinds, .tfacets, .tbar, #parking, #tip {
+  #top, #nprog, .skip-link, .art-act, .steam-cta, .edit-notice, .contrib-strip, .hub-kinds, .tfacets, .tbar, #parking, #tip {
     display: none !important;
   }
   .page { max-width: none; padding: 0; }

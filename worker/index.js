@@ -27,6 +27,56 @@ const SEARCH_RE = /^search\/(?:(eu5|eu4|ck3|v3)\/)?([a-z]{2})\.json$/
 const NAMES_RE = /^names\/(eu5|ck3|v3)\/([a-z]{2})\.json$/
 const TBL_RE = /^tbl\/(eu5|eu4|ck3|v3)\/([a-z_]+)\.json$/
 const EU5_KINDS = new Set(gameKinds('eu5', BUILD.games))
+const EU5_EVENTS_MOD_ID = '3864936534'
+const DEFAULT_EU5_EVENT_COVER = 'xf_1116_delacroix_liberty'
+const STEAM_ICON = '<svg class="cta-ico" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M11.98 2a10 10 0 0 0-9.95 9.1l5.35 2.21a2.84 2.84 0 0 1 1.6-.49l2.4-3.48v-.05a3.79 3.79 0 1 1 3.79 3.79h-.09l-3.42 2.44a2.84 2.84 0 0 1-5.65.43L2.2 14.37A10 10 0 1 0 11.98 2Zm-3.6 15.05-1.22-.5a2.14 2.14 0 0 0 3.93-1.15 2.14 2.14 0 0 0-2.14-2.14c-.3 0-.59.06-.86.18l1.26.52a1.57 1.57 0 1 1-1.2 2.9l.23.19Zm6.79-5.23a2.53 2.53 0 1 0 0-5.06 2.53 2.53 0 0 0 0 5.06Zm0-.63a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8Z"/></svg>'
+
+export function steamWorkshopUrl(modId) {
+  return `https://steamcommunity.com/sharedfiles/filedetails/?id=${modId}`
+}
+
+function steamSubscribeCtaHtml(modId, lang) {
+  const t = ui(lang)
+  const label = t.subscribeSteam || t.workshop
+  return `<a class="steam-cta" href="${steamWorkshopUrl(modId)}" target="_blank" rel="noopener">${STEAM_ICON}<span>${esc(label)}</span><span class="cta-ext" aria-hidden="true">↗</span></a>`
+}
+
+export function eu5EventCoverStem() {
+  return BUILD.eu5EventCover || DEFAULT_EU5_EVENT_COVER
+}
+
+export function eu5EventArtRel(artStem) {
+  return artStem ? `${BUILD.data}/art/${encodeURIComponent(artStem)}.webp` : null
+}
+
+export function eventOgImage(entry, game, kind, lang) {
+  if (kind !== 'event') return null
+  const stem = entry?.meta?.art || (game === 'eu5' ? eu5EventCoverStem() : null)
+  const rel = eu5EventArtRel(stem)
+  if (!rel) return null
+  return {
+    url: `${SITE}${rel}`,
+    rel,
+    width: 800,
+    height: 320,
+    type: 'image/webp',
+    alt: entry?.evExtra?.a || entry?.name || kindLabel('event', lang),
+  }
+}
+
+export function listOgImage(game, kind, lang) {
+  if (game !== 'eu5' || kind !== 'event') return null
+  const rel = eu5EventArtRel(eu5EventCoverStem())
+  if (!rel) return null
+  return {
+    url: `${SITE}${rel}`,
+    rel,
+    width: 800,
+    height: 320,
+    type: 'image/webp',
+    alt: `${kindLabel(kind, lang)} — ${gameName(game, lang)}`,
+  }
+}
 
 const AUTHOR = { '@type': 'Person', name: 'H2O (Wang Yufeng)', url: 'https://wangyufeng.org/' }
 const PUBLISHER = { '@type': 'Organization', name: "H2O's Paradox Mod Wiki", url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/og.jpg` } }
@@ -363,6 +413,7 @@ function headTags({ lang, title, desc, path, game = null, ld = null, md = null, 
   const alts = isNoindex ? '' : altLangs.map((l) => `<link rel="alternate" hreflang="${LANG_MAP[l].bcp47}" href="${SITE}/${l}${rest}" />`).join('')
   const xdef = isNoindex ? '' : `<link rel="alternate" hreflang="x-default" href="${SITE}/en${rest}" />`
   const imgUrl = ogImage?.url || `${SITE}/og.jpg`
+  const imgType = ogImage?.type || (imgUrl.endsWith('.webp') ? 'image/webp' : 'image/jpeg')
   const imgW = ogImage?.width || 1200
   const imgH = ogImage?.height || 630
   const imgAlt = ogImage?.alt || t.site
@@ -376,6 +427,7 @@ function headTags({ lang, title, desc, path, game = null, ld = null, md = null, 
     `<meta property="og:description" content="${esc(desc)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:image" content="${esc(imgUrl)}" />`,
+    `<meta property="og:image:type" content="${esc(imgType)}" />`,
     `<meta property="og:image:width" content="${imgW}" />`,
     `<meta property="og:image:height" content="${imgH}" />`,
     `<meta property="og:image:alt" content="${esc(imgAlt)}" />`,
@@ -384,6 +436,7 @@ function headTags({ lang, title, desc, path, game = null, ld = null, md = null, 
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(desc)}" />`,
     `<meta name="twitter:image" content="${esc(imgUrl)}" />`,
+    `<meta name="twitter:image:alt" content="${esc(imgAlt)}" />`,
   ]
   if (preloadImage) og.push(`<link rel="preload" as="image" href="${esc(preloadImage)}" fetchpriority="high" />`)
   if (isNoindex) og.push('<meta name="robots" content="noindex, follow" />')
@@ -529,9 +582,11 @@ function articleHtml(entry, game, kind, id, lang) {
     + `</aside>`
     + `<script type="application/json" id="entry-edit-data">${editMetaJson}</script>`
   const foot = `<footer class="art-foot">${esc(t.from)}${colon(lang)}<strong>${esc(mTitle)}</strong> · <a href="${wsUrl}" target="_blank" rel="noopener">${esc(t.workshop)}</a>${collLink}</footer>`
+  const eventSteamCta = (game === 'eu5' && kind === 'event') ? steamSubscribeCtaHtml(modId || EU5_EVENTS_MOD_ID, lang) : ''
   const headBar = `<div class="art-head">`
     + `<div class="art-title"><h1>${esc(name)}</h1>${sub}</div>`
     + `<div class="art-act">`
+    + eventSteamCta
     + `<button type="button" class="edit-cta" data-open-edit>${penIcon}<span>${esc(t.editEntryBtn)}</span></button>`
     + `<button type="button" class="share-btn" data-copy-link title="${esc(t.editCopyLink)}" aria-label="${esc(t.editCopyLink)}">${linkIcon}</button>`
     + `</div></div>`
@@ -630,7 +685,7 @@ function articleJsonLd(entry, game, kind, id, lang, url, desc) {
       {
         '@type': 'Article', headline: name, description: desc, url, inLanguage: info.bcp47,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        image: (kind === 'event' && meta.art) ? `${SITE}${BUILD.data}/art/${encodeURIComponent(meta.art)}.webp` : `${SITE}/og.jpg`, author: AUTHOR, publisher: PUBLISHER,
+        image: eventOgImage(entry, game, kind, lang)?.url || `${SITE}/og.jpg`, author: AUTHOR, publisher: PUBLISHER,
         about: meta.wd
           ? [GAME_SCHEMA[game], { '@type': 'Thing', name, sameAs: `https://www.wikidata.org/wiki/${meta.wd}` }]
           : GAME_SCHEMA[game],
@@ -668,7 +723,7 @@ function portalJsonLd(game, lang, title, desc, total) {
   }
 }
 
-function listJsonLd(game, kind, lang, title, desc, total, path) {
+function listJsonLd(game, kind, lang, title, desc, total, path, imageUrl = null) {
   const info = LANG_MAP[lang] || LANG_MAP.en
   const gHome = `${SITE}${gameHomePath(lang, game)}`
   const url = `${SITE}${path}`
@@ -677,6 +732,7 @@ function listJsonLd(game, kind, lang, title, desc, total, path) {
     '@graph': [
       {
         '@type': 'CollectionPage', name: title, description: desc, url, inLanguage: info.bcp47,
+        image: imageUrl || `${SITE}/og.jpg`,
         author: AUTHOR, about: GAME_SCHEMA[game],
         isPartOf: { '@type': 'WebSite', '@id': `${SITE}/#website`, name: ui(lang).site, url: `${SITE}/${lang}/` },
         mainEntity: { '@type': 'ItemList', numberOfItems: total },
@@ -1431,8 +1487,11 @@ async function handle(req, env, ctx) {
           .filter((k) => BUILD.games[game].counts[k])
           .map((k) => k === kind ? `<strong>${esc(kindLabel(k, lang))}</strong>` : `<a href="${listPath(lang, game, k)}">${esc(kindLabel(k, lang))}</a>`)
           .join('')
+        const headingRow = (game === 'eu5' && kind === 'event')
+          ? `<div class="list-head"><h1>${esc(kName)} <span class="cnt-h">${cnt}</span></h1>${steamSubscribeCtaHtml(EU5_EVENTS_MOD_ID, lang)}</div>`
+          : `<h1>${esc(kName)} <span class="cnt-h">${cnt}</span></h1>`
         const header = `<nav class="crumbs"><a href="${gameHomePath(lang, game)}">${esc(gName)}</a><span>${esc(t.list)}</span></nav>`
-          + `<h1>${esc(kName)} <span class="cnt-h">${cnt}</span></h1>`
+          + headingRow
           + (eff !== lang ? fallbackBannerHtml(game, lang) : '')
           + `<nav class="hub-kinds">${kindTabs}</nav>`
         if (isFrag) {
@@ -1442,6 +1501,7 @@ async function handle(req, env, ctx) {
         const r = await env.ASSETS.fetch(new Request(`${origin}${BUILD.data}/list/${game}/${kind}.${eff}.html`))
         if (!r.ok) return notFound(env, origin, lang, false)
         const desc = t.listDesc ? t.listDesc(gName, kName, cnt) : `${gName} · ${kName} (${cnt})`
+        const ogImage = listOgImage(game, kind, lang)
         const tpl = await shell(env, origin)
         const page = `<article class="article hub" data-list-game="${game}" data-list-kind="${kind}">${header}<div id="table-slot">${await r.text()}</div></article>`
         const mdUrl = `${listPath(lang, game, kind)}.md`
@@ -1449,9 +1509,10 @@ async function handle(req, env, ctx) {
           lang, game, activeSection: 'list', path, title,
           head: headTags({
             lang, game, title, desc, path,
-            ld: listJsonLd(game, kind, lang, `${kName} - ${gName}`, desc, total, path),
+            ld: listJsonLd(game, kind, lang, `${kName} - ${gName}`, desc, total, path, ogImage?.url || null),
             md: mdUrl,
             ogType: 'website',
+            ogImage,
           }), page,
         }), 200, { lang, varyAccept: true, extraLinks: [`<${mdUrl}>; rel="alternate"; type="text/markdown"`] })
       }, { variant: asMd && !isMdExt ? 'md' : '', allowFrag: !isMdExt, varyAccept: !isMdExt && !isFrag })
@@ -1484,10 +1545,10 @@ async function handle(req, env, ctx) {
       const title = t.articleTitle ? t.articleTitle(entry.name, gameShort(game, lang), gameName(game, lang)) : `${entry.name} - ${gameName(game, lang)} ${kindLabel(kind, lang)} - ${t.site}`
       const page = articleHtml(entry, game, kind, id, lang)
       if (isFrag) return fragJson({ title, game, activeSection: '', html: page })
-      const desc = summary(paras(entry.text)[0] || '')
+      const desc = summary(paras(entry.text)[0] || paras(entry.evExtra?.h)[0] || entry.name)
       const fullUrl = `${SITE}${entryPath(lang, game, kind, id)}`
-      const artRel = (kind === 'event' && entry.meta?.art) ? `${BUILD.data}/art/${encodeURIComponent(entry.meta.art)}.webp` : null
-      const ogImage = artRel ? { url: `${SITE}${artRel}`, width: 800, height: 320, alt: entry.evExtra?.a || entry.name } : null
+      const ogImage = eventOgImage(entry, game, kind, lang)
+      const artRel = (kind === 'event' && entry.meta?.art) ? eu5EventArtRel(entry.meta.art) : null
       const tpl = await shell(env, origin)
       return html(fill(tpl, {
         lang, game, path, title,
