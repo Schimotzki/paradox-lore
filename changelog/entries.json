@@ -1,5 +1,23 @@
 [
  {
+  "id": "ck3-1.23.0",
+  "version": "1.23.0",
+  "date": "2026-12-28",
+  "mod": "3846107142",
+  "repo": "ck3-descriptions-expanded",
+  "from": "v1.22.0",
+  "to": "v1.23.0",
+  "title": {
+   "zh": "新增一批历史王朝、旁支家族与始祖人物传记",
+   "en": "Added historical dynasties"
+  },
+  "summary": {
+   "zh": "新增一批历史王朝、旁支家族与始祖人物传记（涵盖普里代因、埃伯劳、凯尔洛尤等古不列颠王系、马克森与科伊尔老王以及古勃艮第、汪达尔与盎格鲁撒克逊王室等，全 9 语）；打通单家族王朝自动映射与创始主家族原生浮窗回退，并修正赛因达瓦王朝错配。",
+   "en": "Added historical dynasties, cadet houses, and founders across all 9 official languages (including Prydain, Ebrauc, Caerloyw, Magnus Maximus, Coel Hen, and ancient Burgundian, Vandal, and Anglo-Saxon royal lines); enabled single-house dynasty auto-aliases and native founding-house tooltip fallback, and fixed the Saindhava misattribution."
+  },
+  "auto": true
+ },
+ {
   "id": "tiles-1.5.8",
   "version": "1.5.8",
   "date": "2026-12-28",
