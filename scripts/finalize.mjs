@@ -18,7 +18,7 @@ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.is
 const dataDir = join(DIST, 'data')
 const files = walk(dataDir).sort()
 const h = createHash('sha1')
-h.update(readFileSync(new URL('./finalize.mjs', import.meta.url)))
+h.update('pack-v2')
 for (const f of files) { h.update(f.slice(dataDir.length)); h.update(readFileSync(f)) }
 const dataId = h.copy().digest('hex').slice(0, 10)
 
@@ -90,13 +90,14 @@ writeFileSync(join(DIST, '_headers'), `/*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
   X-Frame-Options: DENY
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Resource-Policy: same-origin
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Resource-Policy: same-origin
 /data/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
@@ -109,23 +110,30 @@ writeFileSync(join(DIST, '_headers'), `/*
   Cross-Origin-Resource-Policy: cross-origin
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
-  Cache-Control: public, max-age=3600, s-maxage=86400
+  Cache-Control: public, max-age=3600, s-maxage=3600
+  Cross-Origin-Resource-Policy: same-origin
 /sitemaps/*
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cross-Origin-Resource-Policy: same-origin
 /favicon.ico
   Cache-Control: public, max-age=2592000, s-maxage=31536000
+  Cross-Origin-Resource-Policy: cross-origin
 /favicon.svg
   Cache-Control: public, max-age=2592000, s-maxage=31536000
+  Cross-Origin-Resource-Policy: cross-origin
 /robots.txt
   Content-Type: text/plain; charset=utf-8
-  Cache-Control: public, max-age=3600, s-maxage=86400
+  Cache-Control: public, max-age=1800, s-maxage=3600
+  Cross-Origin-Resource-Policy: same-origin
 /llms.txt
   Content-Type: text/plain; charset=utf-8
-  Cache-Control: public, max-age=3600, s-maxage=86400
+  Cache-Control: public, max-age=1800, s-maxage=3600
+  Cross-Origin-Resource-Policy: same-origin
 /shell.html
   X-Robots-Tag: noindex
   Cache-Control: no-cache
+  Cross-Origin-Resource-Policy: same-origin
 `)
 
 const manifest = JSON.parse(readFileSync(join(dataPath, 'manifest.json'), 'utf8'))

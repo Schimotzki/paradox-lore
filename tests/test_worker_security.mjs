@@ -305,3 +305,26 @@ test('AI markdown helpers produce CJK-aware token counts, rich article metadata,
   ], 'zh')
   assert.ok(cmd.includes('v1.0.0') && cmd.includes('/zh/changelog/events-1.0.0'))
 })
+
+test('stale /data/<old_hash>/ artwork and packed table requests fall back smoothly to current BUILD.data', async () => {
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } }
+  const seen = []
+  const env = {
+    ASSETS: {
+      async fetch(req) {
+        const p = new URL(req.url).pathname
+        seen.push(p)
+        if (p.endsWith('/art/sample.webp')) {
+          return new Response('WEBP', { status: 200, headers: { 'Content-Type': 'image/webp' } })
+        }
+        return new Response('Not Found', { status: 404 })
+      },
+    },
+  }
+  const r = await worker.fetch(new Request('https://lore.wangyufeng.org/data/0000000000/art/sample.webp'), env, { waitUntil() {} })
+  assert.equal(r.status, 200)
+  assert.equal(r.headers.get('content-type'), 'image/webp')
+  assert.equal(r.headers.get('cross-origin-resource-policy'), 'cross-origin')
+  assert.equal(r.headers.get('cache-control'), 'public, max-age=300')
+  assert.ok(seen.length === 1 && !seen[0].includes('0000000000'))
+})

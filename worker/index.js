@@ -1022,7 +1022,7 @@ async function notFound(env, origin, lang = 'zh', isFrag = false) {
   return html(fill(tpl, { lang, path: `/${lang}/`, title: `${t.notfound} - ${t.site}`, head: '<meta name="robots" content="noindex">', page }), 404, { lang, cache: false })
 }
 
-async function packedAsset(req, env, origin, assetPath, contentType, { brOnly = false, emptyIfMissing = false } = {}) {
+async function packedAsset(req, env, origin, assetPath, contentType, { brOnly = false, emptyIfMissing = false, immutable = true } = {}) {
   const acceptBr = /\bbr\b/.test(req.headers.get('Accept-Encoding') || '')
   const useBr = brOnly || acceptBr
   let enc = useBr ? 'br' : 'gz'
@@ -1032,22 +1032,24 @@ async function packedAsset(req, env, origin, assetPath, contentType, { brOnly = 
     if (asset.ok) enc = 'br'
   }
   if (!asset.ok) {
+    const cc = immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
     if (emptyIfMissing) {
       return new Response(new Uint8Array(0), {
         status: 200,
         headers: headers({
-          'Content-Type': contentType, 'Cache-Control': 'public, max-age=31536000, immutable',
+          'Content-Type': contentType, 'Cache-Control': cc,
           'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin',
         }),
       })
     }
     return new Response('Not Found', { status: 404, headers: headers() })
   }
+  const cc = immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
   return new Response(req.method === 'HEAD' ? null : asset.body, {
     encodeBody: 'manual',
     headers: headers({
       'Content-Type': contentType, 'Content-Encoding': enc === 'br' ? 'br' : 'gzip',
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': cc,
       'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin',
       Vary: 'Accept-Encoding',
     }),
@@ -1176,30 +1178,48 @@ async function handle(req, env, ctx) {
   }
   const isFrag = url.searchParams.get('frag') === '1'
 
-  // 1. 预压缩静态数据文件与双层矢量瓦片
-  if (path.startsWith(`${BUILD.data}/`)) {
-    const rel = path.slice(BUILD.data.length + 1)
+  // 1. 预压缩静态数据文件、双层矢量瓦片与旧构建哈希零停机平滑回退（兼容浏览器/CDN 残留旧 HTML）
+  const dataMatch = path.match(/^\/data\/([0-9a-f]{10})\/(.+)$/)
+  if (dataMatch) {
+    const isCurrentData = `/data/${dataMatch[1]}` === BUILD.data
+    const rel = dataMatch[2]
+    const dataCc = isCurrentData ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
     if (BUILD.packed.includes(rel)) {
-      return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/json; charset=utf-8')
+      return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/json; charset=utf-8', { immutable: isCurrentData })
     }
     if (SEARCH_RE.test(rel) || NAMES_RE.test(rel) || TBL_RE.test(rel)) {
-      return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/json; charset=utf-8', { brOnly: true })
+      return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/json; charset=utf-8', { brOnly: true, immutable: isCurrentData })
     }
     if (TILE_OV_RE.test(rel)) {
-      return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/vnd.mapbox-vector-tile', { brOnly: true, emptyIfMissing: true })
+      return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/vnd.mapbox-vector-tile', { brOnly: true, emptyIfMissing: true, immutable: isCurrentData })
     }
     const tm = rel.match(TILE_RE)
     if (tm) {
       const z = Number(tm[1])
       if (z < 6) {
-        return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/vnd.mapbox-vector-tile', { brOnly: true, emptyIfMissing: true })
+        return packedAsset(req, env, origin, `${BUILD.data}/${rel}`, 'application/vnd.mapbox-vector-tile', { brOnly: true, emptyIfMissing: true, immutable: isCurrentData })
       }
       const gz = await env.ASSETS.fetch(new Request(`${origin}${BUILD.data}/${rel}.gz`))
-      if (!gz.ok) return new Response(new Uint8Array(0), { status: 200, headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }) })
+      if (!gz.ok) return new Response(new Uint8Array(0), { status: 200, headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Cache-Control': dataCc, 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }) })
       return new Response(req.method === 'HEAD' ? null : gz.body, {
         encodeBody: 'manual',
-        headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin', Vary: 'Accept-Encoding' }),
+        headers: headers({ 'Content-Type': 'application/vnd.mapbox-vector-tile', 'Content-Encoding': 'gzip', 'Cache-Control': dataCc, 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin', Vary: 'Accept-Encoding' }),
       })
+    }
+    if (!isCurrentData && !rel.includes('..') && !rel.includes('//')) {
+      const fallback = await env.ASSETS.fetch(new Request(`${origin}${BUILD.data}/${rel}`))
+      if (fallback.ok) {
+        const ct = fallback.headers.get('Content-Type') || 'application/octet-stream'
+        return new Response(req.method === 'HEAD' ? null : fallback.body, {
+          status: 200,
+          headers: headers({
+            'Content-Type': ct,
+            'Cache-Control': dataCc,
+            'Access-Control-Allow-Origin': '*',
+            'Cross-Origin-Resource-Policy': 'cross-origin',
+          }),
+        })
+      }
     }
   }
   if (GLYPH_RE.test(path)) {
