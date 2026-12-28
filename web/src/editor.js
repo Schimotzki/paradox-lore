@@ -247,6 +247,10 @@ function forceCloseEditor() {
   el.remove()
 }
 
+export function closeEntryEditor() {
+  forceCloseEditor()
+}
+
 export async function openEntryEditor(entry, opts = {}) {
   forceCloseEditor()
   const lang = entry.lang || document.documentElement.dataset.lang || 'en'

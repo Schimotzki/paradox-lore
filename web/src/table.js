@@ -1,46 +1,86 @@
-// 高性能虚拟滚动筛选排序表格（缓存 Intl.Collator + 软导航集成 + 零卡顿渲染）
+// 高性能虚拟滚动筛选排序表格（缓存 Intl.Collator + 软导航集成 + 状态恢复 + 固定列宽防溢出）
 import { esc, ui } from './shared.js'
 
 const ROW_H = 34
 const OVERSCAN = 14
 
-export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, searchPlaceholder = null, initialSortCol = 0, rowHeight = ROW_H }) {
+export function computeTableMinWidth(cols, minWidth = null) {
+  if (typeof minWidth === 'number' && minWidth > 0) return minWidth
+  if (cols.length >= 7) return 960
+  if (cols.length >= 5) return 820
+  if (cols.length >= 4) return 660
+  return 540
+}
+
+export function mountTable(slot, {
+  cols,
+  rows,
+  lang,
+  onNavigate,
+  facets = null,
+  searchPlaceholder = null,
+  initialSortCol = 0,
+  rowHeight = ROW_H,
+  minWidth = null,
+  initialState = null,
+}) {
   const t = ui(lang)
   const collator = new Intl.Collator(lang === 'zh' ? 'zh-CN' : lang, { sensitivity: 'base', numeric: true })
-  let sortCol = initialSortCol
-  let sortDir = 1
-  let globalQ = ''
-  const colQ = cols.map(() => '')
-  const facetVals = (facets || []).map(() => '')
+  let sortCol = Number.isInteger(initialState?.sortCol) && initialState.sortCol >= 0 && initialState.sortCol < cols.length && !cols[initialState.sortCol]?.thumb
+    ? initialState.sortCol
+    : initialSortCol
+  let sortDir = initialState?.sortDir === -1 ? -1 : 1
+  let globalQ = typeof initialState?.globalQ === 'string' ? initialState.globalQ : ''
+  const colQ = cols.map((_, i) => (typeof initialState?.colQ?.[i] === 'string' ? initialState.colQ[i] : ''))
+  const facetVals = (facets || []).map((f, i) => {
+    const v = initialState?.facetVals?.[i]
+    return typeof v === 'string' && f.options.some(([ov]) => ov === v) ? v : ''
+  })
   let filtered = rows
 
   // 预计算每列小写值，避免筛选时重复分配字符串
   const lcCols = cols.map((_, ci) => rows.map((r) => String(r.v[ci] ?? '').toLowerCase()))
 
-  const facetHtml = facets?.length
-    ? `<div class="tfacets">${facets.map((f, fi) => {
-        if (f.type === 'pills') {
-          const pills = f.options.map(([val, lbl, cnt]) =>
-            `<button type="button" class="fpill${val === '' ? ' on' : ''}" data-fci="${fi}" data-fv="${esc(val)}">${esc(lbl)}${cnt != null ? ` <span>${cnt}</span>` : ''}</button>`
-          ).join('')
-          return `<div class="fpills" role="group" aria-label="${esc(f.label)}">${pills}</div>`
-        }
-        const opts = f.options.map(([val, lbl, cnt]) =>
-          `<option value="${esc(val)}">${esc(lbl)}${cnt != null ? ` (${cnt})` : ''}</option>`
+  const indexedFacets = (facets || []).map((f, fi) => ({ ...f, fi }))
+  const pillFacets = indexedFacets.filter((f) => f.type === 'pills')
+  const selectFacets = indexedFacets.filter((f) => f.type !== 'pills')
+
+  const pillHtml = pillFacets.length
+    ? `<div class="tfacets">${pillFacets.map((f) => {
+        const cur = facetVals[f.fi]
+        const pills = f.options.map(([val, lbl, cnt]) =>
+          `<button type="button" class="fpill${val === cur ? ' on' : ''}" data-fci="${f.fi}" data-fv="${esc(val)}">${esc(lbl)}${cnt != null ? ` <span>${cnt}</span>` : ''}</button>`
         ).join('')
-        return `<select class="fsel" data-fci="${fi}" aria-label="${esc(f.label)}">${opts}</select>`
+        return `<div class="fpills" role="group" aria-label="${esc(f.label)}">${pills}</div>`
       }).join('')}</div>`
     : ''
 
-  slot.innerHTML = facetHtml
+  const selectHtml = selectFacets.map((f) => {
+    const cur = facetVals[f.fi]
+    const opts = f.options.map(([val, lbl, cnt]) =>
+      `<option value="${esc(val)}"${val === cur ? ' selected' : ''}>${esc(lbl)}${cnt != null ? ` (${cnt})` : ''}</option>`
+    ).join('')
+    return `<select class="fsel" data-fci="${f.fi}" aria-label="${esc(f.label)}">${opts}</select>`
+  }).join('')
+
+  const colgroupHtml = `<colgroup>${cols.map((c) => {
+    const w = c.width || (c.thumb ? '78px' : '')
+    return w ? `<col style="width:${w}" />` : '<col />'
+  }).join('')}</colgroup>`
+
+  const tableMinW = computeTableMinWidth(cols, minWidth)
+
+  slot.innerHTML = pillHtml
     + `<div class="tbar">`
-    + `<input class="t-q" type="search" placeholder="${esc(searchPlaceholder || t.filterAll)}" autocomplete="off" spellcheck="false" />`
+    + `<input class="t-q" type="search" value="${esc(globalQ)}" placeholder="${esc(searchPlaceholder || t.filterAll)}" autocomplete="off" spellcheck="false" />`
+    + selectHtml
     + `<span class="t-cnt">${esc(t.rowsCount(rows.length, rows.length))}</span>`
     + `</div>`
-    + `<div class="twrap"><table class="grid">`
+    + `<div class="twrap"><table class="grid" style="--row-h:${rowHeight}px;min-width:${tableMinW}px">`
+    + colgroupHtml
     + `<thead>`
-    + `<tr class="heads">${cols.map((c, i) => `<th data-ci="${i}" class="${c.num ? 'num' : ''}${c.thumb ? ' th-thumb' : ''}">${esc(c.label)}<span class="sa"></span></th>`).join('')}</tr>`
-    + `<tr class="filters">${cols.map((c, i) => `<th>${c.thumb ? '' : `<input data-fi="${i}" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(c.label)}" />`}</th>`).join('')}</tr>`
+    + `<tr class="heads">${cols.map((c, i) => `<th data-ci="${i}" class="${c.num ? 'num' : ''}${c.thumb ? ' th-thumb' : ''}">${esc(c.label)}${c.thumb ? '' : '<span class="sa"></span>'}</th>`).join('')}</tr>`
+    + `<tr class="filters">${cols.map((c, i) => `<th>${c.thumb ? '' : `<input data-fi="${i}" type="search" value="${esc(colQ[i])}" autocomplete="off" spellcheck="false" aria-label="${esc(c.label)}" />`}</th>`).join('')}</tr>`
     + `</thead><tbody></tbody>`
     + `</table></div>`
 
@@ -49,7 +89,7 @@ export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, 
   const cntEl = slot.querySelector('.t-cnt')
   const heads = [...slot.querySelectorAll('tr.heads th')]
 
-  function applyFilterAndSort() {
+  function applyFilterAndSort({ resetScroll = true } = {}) {
     const gTerms = globalQ.trim().toLowerCase().split(/\s+/).filter(Boolean)
     const activeCols = []
     for (let i = 0; i < colQ.length; i++) {
@@ -92,9 +132,10 @@ export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, 
     }
     cntEl.textContent = t.rowsCount(filtered.length, rows.length)
     heads.forEach((th, i) => {
-      th.querySelector('.sa').textContent = i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : ''
+      const sa = th.querySelector('.sa')
+      if (sa) sa.textContent = i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : ''
     })
-    wrap.scrollTop = 0
+    if (resetScroll) wrap.scrollTop = 0
     renderSlice()
   }
 
@@ -114,14 +155,16 @@ export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, 
       let rowHtml = `<tr data-h="${r.href}">`
       for (let ci = 0; ci < cols.length; ci++) {
         const val = r.v[ci] ?? ''
+        const text = String(val)
+        const titleAttr = text ? ` title="${esc(text)}"` : ''
         if (cols[ci].thumb) {
-          rowHtml += `<td class="td-thumb">${val ? `<a href="${r.href}" tabindex="-1"><img class="ev-thumb" src="${esc(val)}" width="64" height="26" alt="" loading="lazy" decoding="async" /></a>` : ''}</td>`
+          rowHtml += `<td class="td-thumb">${text ? `<a href="${r.href}" tabindex="-1"><img class="ev-thumb" src="${esc(text)}" width="64" height="26" alt="" loading="lazy" decoding="async" /></a>` : ''}</td>`
         } else if (cols[ci].primary || (ci === 0 && !cols[0].thumb)) {
-          rowHtml += `<td class="nm"><a href="${r.href}">${esc(val)}</a></td>`
+          rowHtml += `<td class="nm"${titleAttr}><a href="${r.href}">${esc(text)}</a></td>`
         } else if (cols[ci].link && r.links?.[ci]) {
-          rowHtml += `<td><a href="${r.links[ci]}">${esc(val)}</a></td>`
+          rowHtml += `<td${titleAttr}><a href="${r.links[ci]}">${esc(text)}</a></td>`
         } else {
-          rowHtml += `<td class="${cols[ci].num ? 'num' : ''}">${esc(val)}</td>`
+          rowHtml += `<td class="${cols[ci].num ? 'num' : ''}"${titleAttr}>${esc(text)}</td>`
         }
       }
       out.push(rowHtml + '</tr>')
@@ -131,7 +174,7 @@ export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, 
   }
 
   let timer
-  const debounced = () => { clearTimeout(timer); timer = setTimeout(applyFilterAndSort, 70) }
+  const debounced = () => { clearTimeout(timer); timer = setTimeout(() => applyFilterAndSort(), 70) }
   slot.querySelector('.t-q').addEventListener('input', (e) => { globalQ = e.target.value; debounced() })
   slot.querySelectorAll('tr.filters input').forEach((inp) => {
     inp.addEventListener('input', (e) => { colQ[Number(inp.dataset.fi)] = e.target.value; debounced() })
@@ -151,8 +194,9 @@ export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, 
     })
   })
   heads.forEach((th) => {
+    const ci = Number(th.dataset.ci)
+    if (cols[ci].thumb) return
     th.addEventListener('click', () => {
-      const ci = Number(th.dataset.ci)
       if (sortCol === ci) sortDir = -sortDir
       else { sortCol = ci; sortDir = cols[ci].num ? -1 : 1 }
       applyFilterAndSort()
@@ -176,5 +220,30 @@ export function mountTable(slot, { cols, rows, lang, onNavigate, facets = null, 
     })
     ro.observe(wrap)
   }
-  applyFilterAndSort()
+
+  const restoreScrollTop = typeof initialState?.scrollTop === 'number' && initialState.scrollTop > 0 ? initialState.scrollTop : 0
+  applyFilterAndSort({ resetScroll: !restoreScrollTop })
+  if (restoreScrollTop > 0) {
+    wrap.scrollTop = restoreScrollTop
+    renderSlice()
+    requestAnimationFrame(() => {
+      if (wrap.isConnected) {
+        wrap.scrollTop = restoreScrollTop
+        renderSlice()
+      }
+    })
+  }
+
+  return {
+    getState() {
+      return {
+        sortCol,
+        sortDir,
+        globalQ,
+        colQ: colQ.slice(),
+        facetVals: facetVals.slice(),
+        scrollTop: wrap.scrollTop,
+      }
+    },
+  }
 }

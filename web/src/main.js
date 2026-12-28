@@ -6,6 +6,7 @@
 //  4. 彻底修复软导航切入 EU5 时 .map-preview 滞留遮盖画布的 bug，无缝淡出交接
 import { DEFAULT_CENTER, defaultMapZoom, PICK_COORD_SCALE, groupColors, hash, hsl } from './map-data.js'
 import { mountTable } from './table.js'
+import { EU5_MAP_LOC_RE as LOC_PATH_RE, classifyNavigation, createViewStateStore } from './nav-state.js'
 import {
   GAME_LIST, GAMES, ui, kindLabel, fieldLabel, gameShort,
   esc, entryPath, listPath, effectiveLang,
@@ -246,7 +247,9 @@ function skeletonHtml() {
   return `<div class="skel-wrap" aria-busy="true"><div class="skel-bar"></div>${'<div class="skel-row"></div>'.repeat(8)}</div>`
 }
 
-async function initTable(root = document) {
+let activeTableCtrl = null
+
+async function initTable(root = document, savedTableState = null) {
   const hubEl = $('article.hub[data-list-game]', root)
   if (!hubEl) return
   const g = hubEl.dataset.listGame
@@ -266,12 +269,13 @@ async function initTable(root = document) {
   try {
     const [raw, nmMap] = await Promise.all([loadTableShard(g, k), loadLangNames(g)])
     if (!slot.isConnected) return
-    let cols, rows
+    let cols, rows, minWidth = null
     if (g === 'eu5' && k === 'location') {
+      minWidth = 840
       cols = [
-        { label: kindLabel('location', LANG) }, { label: isZh ? 'English' : 'Alt' },
-        { label: fieldLabel('owner', LANG) }, { label: fieldLabel('culture', LANG) },
-        { label: fieldLabel('religion', LANG) }, { label: fieldLabel('region', LANG) },
+        { label: kindLabel('location', LANG), width: '19%' }, { label: isZh ? 'English' : 'Alt', width: '19%' },
+        { label: fieldLabel('owner', LANG), width: '15%' }, { label: fieldLabel('culture', LANG), width: '15%' },
+        { label: fieldLabel('religion', LANG), width: '13%' }, { label: fieldLabel('region', LANG) },
       ]
       rows = raw.rows.map((l) => {
         const en = l[1] === 0 ? keyName(l[0]) : l[1]
@@ -284,10 +288,11 @@ async function initTable(root = document) {
         return { href: entryPath(LANG, 'eu5', 'location', l[0]), v, hay: v.join(' ').toLowerCase() + ' ' + l[0] }
       })
     } else if (g === 'eu5' && k === 'character') {
+      minWidth = 840
       cols = [
-        { label: kindLabel('character', LANG) }, { label: isZh ? 'English' : 'Alt' },
-        { label: fieldLabel('life', LANG) }, { label: fieldLabel('country', LANG) },
-        { label: fieldLabel('dynasty', LANG) }, { label: fieldLabel('culture', LANG) },
+        { label: kindLabel('character', LANG), width: '22%' }, { label: isZh ? 'English' : 'Alt', width: '20%' },
+        { label: fieldLabel('life', LANG), width: '13%' }, { label: fieldLabel('country', LANG), width: '16%' },
+        { label: fieldLabel('dynasty', LANG), width: '15%' }, { label: fieldLabel('culture', LANG) },
       ]
       rows = raw.rows.map((c) => {
         const [pri, alt] = pickLocal(nmMap, 'character', c[0], c[1], c[2])
@@ -320,11 +325,11 @@ async function initTable(root = document) {
         },
       ]
       cols = [
-        { label: '', thumb: true },
-        { label: kindLabel('event', LANG), primary: true },
-        { label: fieldLabel('region_pack', LANG) },
-        { label: fieldLabel('era', LANG) },
-        { label: fieldLabel('country', LANG) },
+        { label: '', thumb: true, width: '78px' },
+        { label: kindLabel('event', LANG), primary: true, width: '23%' },
+        { label: fieldLabel('region_pack', LANG), width: '13%' },
+        { label: fieldLabel('era', LANG), width: '10%' },
+        { label: fieldLabel('country', LANG), width: '16%' },
         { label: fieldLabel('artwork', LANG) },
       ]
       rows = raw.rows.map((r) => {
@@ -340,25 +345,31 @@ async function initTable(root = document) {
         const hay = [pri, alt, r[1], r[2], pk, yr, r[6], r[7], r[8], r[9], r[10], r[11], r[0]].filter(Boolean).join(' ').toLowerCase()
         return { href: entryPath(LANG, 'eu5', 'event', r[0]), v, f: { p: r[3], e: r[4] }, hay }
       })
-      mountTable(slot, {
+      activeTableCtrl = mountTable(slot, {
         cols, rows, lang: LANG, onNavigate: softNav, facets,
         searchPlaceholder: T.evSearchPlaceholder || (isZh ? '搜索事件名、国家、年份、画作或画家…' : 'Search events, countries, years, paintings, or artists…'),
-        initialSortCol: 1, rowHeight: 38,
+        initialSortCol: 1, rowHeight: 38, minWidth: 920, initialState: savedTableState,
       })
       return
     } else if (g === 'eu5') {
-      cols = [{ label: kindLabel(k, LANG) }, { label: isZh ? 'English' : 'Alt' }, { label: fieldLabel('id', LANG) }]
+      minWidth = 560
+      cols = [
+        { label: kindLabel(k, LANG), width: '38%' },
+        { label: isZh ? 'English' : 'Alt', width: '36%' },
+        { label: fieldLabel('id', LANG) },
+      ]
       rows = raw.map((r) => {
         const [pri, alt] = pickLocal(nmMap, k, r[0], r[1], r[2])
         const v = [pri, alt, r[0]]
         return { href: entryPath(LANG, 'eu5', k, r[0]), v, hay: v.join(' ').toLowerCase() }
       })
     } else if (g === 'eu4' && k === 'province') {
+      minWidth = 960
       cols = [
-        { label: kindLabel('province', LANG) }, { label: isZh ? 'English' : '中文' },
-        { label: 'ID', num: true }, { label: fieldLabel('region', LANG) },
-        { label: fieldLabel('owner_1444', LANG) }, { label: fieldLabel('culture', LANG) },
-        { label: fieldLabel('religion', LANG) }, { label: fieldLabel('development', LANG), num: true },
+        { label: kindLabel('province', LANG), width: '14%' }, { label: isZh ? 'English' : '中文', width: '14%' },
+        { label: 'ID', num: true, width: '7%' }, { label: fieldLabel('region', LANG), width: '21%' },
+        { label: fieldLabel('owner_1444', LANG), width: '12%' }, { label: fieldLabel('culture', LANG), width: '12%' },
+        { label: fieldLabel('religion', LANG), width: '11%' }, { label: fieldLabel('development', LANG), num: true },
       ]
       rows = raw.map((r) => {
         const [pri, alt] = isZh ? [r[2], r[1]] : [r[1], r[2]]
@@ -367,9 +378,10 @@ async function initTable(root = document) {
         return { href: entryPath(LANG, 'eu4', 'province', r[0]), v, hay: v.join(' ').toLowerCase() }
       })
     } else if (g === 'eu4' && k === 'wonder') {
+      minWidth = 680
       cols = [
-        { label: kindLabel('wonder', LANG) }, { label: isZh ? 'English' : '中文' },
-        { label: fieldLabel('province', LANG), link: true }, { label: fieldLabel('region', LANG) },
+        { label: kindLabel('wonder', LANG), width: '27%' }, { label: isZh ? 'English' : '中文', width: '27%' },
+        { label: fieldLabel('province', LANG), link: true, width: '22%' }, { label: fieldLabel('region', LANG) },
       ]
       rows = raw.map((r) => {
         const [pri, alt] = isZh ? [r[2], r[1]] : [r[1], r[2]]
@@ -378,9 +390,10 @@ async function initTable(root = document) {
         return { href: entryPath(LANG, 'eu4', 'wonder', r[0]), v, links, hay: v.join(' ').toLowerCase() }
       })
     } else {
+      minWidth = 640
       cols = [
-        { label: kindLabel(k, LANG) }, { label: isZh ? 'English' : 'Alt' },
-        { label: fieldLabel('group', LANG) }, { label: fieldLabel('id', LANG) },
+        { label: kindLabel(k, LANG), width: '28%' }, { label: isZh ? 'English' : 'Alt', width: '28%' },
+        { label: fieldLabel('group', LANG), width: '22%' }, { label: fieldLabel('id', LANG) },
       ]
       rows = raw.map((r) => {
         const [pri, alt] = pickLocal(nmMap, k, r[0], r[1], r[2])
@@ -388,7 +401,7 @@ async function initTable(root = document) {
         return { href: entryPath(LANG, g, k, r[0]), v, hay: v.join(' ').toLowerCase() }
       })
     }
-    mountTable(slot, { cols, rows, lang: LANG, onNavigate: softNav })
+    activeTableCtrl = mountTable(slot, { cols, rows, lang: LANG, onNavigate: softNav, minWidth, initialState: savedTableState })
   } catch (err) {
     console.error('table hydrate failed', err)
     if (slot.isConnected) {
@@ -480,7 +493,6 @@ async function showLocPanel(id) {
   }
 }
 
-const LOC_PATH_RE = /^\/[a-z]{2}\/eu5\/map\/(?:location\/)?([^/]+)$/
 
 let sharedMap = null
 let sharedMapBox = null
@@ -648,7 +660,7 @@ async function initEu5Map() {
       + `<h2><a href="${entryPath(LANG, 'eu5', 'location', id)}">${esc(headName)}</a></h2>`
       + `<div class="skel-card"><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row short"></div></div></div>`
     const path = `/${LANG}/eu5/map/${encodeURIComponent(id)}`
-    if (location.pathname !== path) history.pushState(null, '', path)
+    pushMapPath(path)
     await showLocPanel(id)
   }
 
@@ -682,7 +694,7 @@ async function initEu5Map() {
       insp.innerHTML = html
       insp.parentElement.scrollTop = 0
       const path = `/${LANG}/eu5/map/${encodeURIComponent(id)}`
-      if (location.pathname !== path) history.pushState(null, '', path)
+      pushMapPath(path)
     } catch {
       if (!ctrl.signal.aborted && seq === pickSeq && insp.isConnected) {
         insp.innerHTML = `<p class="hint">${esc(T.mapPickError)}</p>`
@@ -823,20 +835,122 @@ function updateHeader(game, activeSection) {
 }
 
 let navSeq = 0
+let closeEditorFn = null
+let currentPath = location.pathname
+let currentHash = location.hash
+let navKeySeq = typeof history.state?.navKey === 'number' && history.state.navKey > 0 ? history.state.navKey : 1
+let currentNavKey = navKeySeq
+const viewStates = createViewStateStore(MAX_CACHE)
+
+if (!history.state || typeof history.state.navKey !== 'number') {
+  try { history.replaceState({ ...(history.state || {}), navKey: currentNavKey }, '', location.href) } catch { /* ignore */ }
+}
+
+function saveCurrentViewState() {
+  viewStates.set(currentNavKey, {
+    scrollY: window.scrollY || 0,
+    tableState: activeTableCtrl?.getState?.() || null,
+  })
+}
+
+function pushMapPath(path) {
+  if (location.pathname === path && currentPath === path) return
+  saveCurrentViewState()
+  const nextKey = ++navKeySeq
+  history.pushState({ navKey: nextKey }, '', path)
+  currentPath = path
+  currentHash = ''
+  currentNavKey = nextKey
+}
+
+function applyHashState(hashStr, { fromPopstate = false, restoreScrollY = null } = {}) {
+  if (hashStr === '#edit' && $('#entry-edit-data')) {
+    void openEditFromPage('')
+    return
+  }
+  if (hashStr === '#edit-agent' && $('#entry-edit-data')) {
+    void openEditFromPage('agent')
+    return
+  }
+  if (fromPopstate) closeEditorFn?.()
+  if (hashStr) {
+    const el = document.getElementById(hashStr.slice(1))
+    if (el) el.scrollIntoView()
+  } else if (fromPopstate && typeof restoreScrollY === 'number') {
+    scrollTo(0, restoreScrollY)
+  }
+}
+
 async function softNav(url, { push = true } = {}) {
   const parsed = new URL(url, location.origin)
   const path = parsed.pathname
   const hashStr = parsed.hash
-  if (path === location.pathname) {
-    if (hashStr) {
-      const el = document.getElementById(hashStr.slice(1))
-      if (el) el.scrollIntoView()
+  if (qBox) qBox.hidden = true
+
+  const action = classifyNavigation({
+    currentPath,
+    targetPath: path,
+    hasLiveMap: Boolean($('#slot-map') && sharedMap),
+  })
+
+  if (action === 'same-path') {
+    if (push) {
+      if (hashStr !== currentHash) {
+        saveCurrentViewState()
+        const nextKey = ++navKeySeq
+        history.pushState({ navKey: nextKey }, '', path + hashStr)
+        currentNavKey = nextKey
+        currentHash = hashStr
+      }
+      applyHashState(hashStr)
+    } else {
+      currentHash = hashStr
+      let savedY = null
+      if (typeof history.state?.navKey === 'number') {
+        currentNavKey = history.state.navKey
+        savedY = viewStates.get(currentNavKey)?.scrollY ?? null
+      }
+      applyHashState(hashStr, { fromPopstate: true, restoreScrollY: savedY })
     }
     return
   }
+
+  saveCurrentViewState()
+  closeEditorFn?.()
+
+  // EU5 地图内点选地块之间的前进/后退：复用当前地图实例直接切换地块卡片与焦点，无需整页重绘
+  if (action === 'map-loc') {
+    const locMatch = path.match(LOC_PATH_RE)
+    if (locMatch) {
+      ++navSeq
+      currentPath = path
+      currentHash = hashStr
+      if (push) {
+        const nextKey = ++navKeySeq
+        history.pushState({ navKey: nextKey }, '', path + hashStr)
+        currentNavKey = nextKey
+      } else if (typeof history.state?.navKey === 'number') {
+        currentNavKey = history.state.navKey
+      }
+      const locId = decodeURIComponent(locMatch[1])
+      const seq = ++pickSeq
+      void showLocPanel(locId)
+      void fetchLocPanel(locId).then((res) => {
+        if (seq !== pickSeq || !$('#slot-map') || !sharedMap || !res?.ll) return
+        sharedMap.focusLngLat(res.ll, 5)
+        if (Number.isInteger(res.idx)) sharedMap.select(res.idx)
+      })
+      return
+    }
+  }
+
   const seq = ++navSeq
   const mainEl = $('#page')
-  if (!mainEl) { location.href = url; return }
+  if (!mainEl) {
+    if (push) location.href = url
+    else location.reload()
+    return
+  }
 
   const cached = pageCache.has(path)
   if (!cached) {
@@ -846,22 +960,48 @@ async function softNav(url, { push = true } = {}) {
   const data = await fetchFrag(path, 'high')
   if (!cached) progDone()
   if (seq !== navSeq) return
-  if (!data) { location.href = url; return }
+  if (!data) {
+    mainEl.classList.remove('loading-fade')
+    if (push) location.href = url
+    else location.reload()
+    return
+  }
 
   parkMap()
+  activeTableCtrl = null
   mainEl.innerHTML = data.html
   mainEl.classList.remove('loading-fade')
   document.title = data.title
   updateHeader(data.game, data.activeSection)
-  if (push) history.pushState(null, '', path + hashStr)
+  currentPath = path
+  currentHash = hashStr
+
+  let restoreState = null
+  if (push) {
+    const nextKey = ++navKeySeq
+    history.pushState({ navKey: nextKey }, '', path + hashStr)
+    currentNavKey = nextKey
+  } else {
+    const targetKey = typeof history.state?.navKey === 'number' ? history.state.navKey : null
+    if (targetKey != null) {
+      currentNavKey = targetKey
+      restoreState = viewStates.get(targetKey)
+    } else {
+      currentNavKey = ++navKeySeq
+      try { history.replaceState({ ...(history.state || {}), navKey: currentNavKey }, '', location.href) } catch { /* ignore */ }
+    }
+  }
+
   if (hashStr) {
     const target = document.getElementById(hashStr.slice(1))
     if (target) target.scrollIntoView()
     else scrollTo(0, 0)
+  } else if (!push && restoreState) {
+    scrollTo(0, restoreState.scrollY || 0)
   } else {
     scrollTo(0, 0)
   }
-  void initCurrentPage()
+  void initCurrentPage(restoreState)
 }
 
 document.addEventListener('click', (e) => {
@@ -898,12 +1038,19 @@ window.addEventListener('popstate', () => {
 })
 
 const initPageEl = $('#page')
-if (initPageEl && location.pathname.startsWith(`/${LANG}/`)) {
+if (initPageEl && location.pathname.startsWith(`/${LANG}/`) && !$('#slot-map', initPageEl)) {
+  let initHtml = initPageEl.innerHTML
+  if ($('article.hub[data-list-game]', initPageEl)) {
+    const clone = initPageEl.cloneNode(true)
+    const cloneSlot = $('#table-slot', clone)
+    if (cloneSlot) cloneSlot.innerHTML = skeletonHtml()
+    initHtml = clone.innerHTML
+  }
   cachePut(location.pathname, {
     title: document.title,
     game: document.documentElement.dataset.game || '',
     activeSection: $('#nav-list')?.classList.contains('on') ? 'list' : $('#nav-cl')?.classList.contains('on') ? 'changelog' : '',
-    html: initPageEl.innerHTML,
+    html: initHtml,
   })
 }
 
@@ -921,7 +1068,8 @@ async function openEditFromPage(mode = '') {
       .filter(Boolean)
       .join('\n\n')
   }
-  const { openEntryEditor } = await import('./editor.js')
+  const { openEntryEditor, closeEntryEditor } = await import('./editor.js')
+  closeEditorFn = closeEntryEditor
   await openEntryEditor(entry, { initialTab })
 }
 
@@ -957,9 +1105,9 @@ document.addEventListener('click', (e) => {
   void openEditFromPage(btn.dataset.openEdit || '')
 })
 
-function initCurrentPage() {
+function initCurrentPage(restoreState = null) {
   if ($('#slot-map')) void initEu5Map()
-  if ($('article.hub[data-list-game]')) void initTable()
+  if ($('article.hub[data-list-game]')) void initTable(document, restoreState?.tableState || null)
   if ($('#entry-edit-data')) {
     if (location.hash === '#edit') void openEditFromPage('')
     else if (location.hash === '#edit-agent') void openEditFromPage('agent')
