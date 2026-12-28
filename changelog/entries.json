@@ -1,5 +1,23 @@
 [
  {
+  "id": "tiles-1.5.8",
+  "version": "1.5.8",
+  "date": "2026-12-28",
+  "mod": "3830305546",
+  "repo": "eu5-location-descriptions",
+  "from": "v1.5.7",
+  "to": "v1.5.8",
+  "title": {
+   "zh": "处理加拿大中西部及美国北部玩家反馈",
+   "en": "Applied Central & Western Canada"
+  },
+  "summary": {
+   "zh": "处理加拿大中西部及美国北部玩家反馈（全 11 种官方语言同步）：将埃德蒙顿从韦塔斯基温迁至蒂塔加，新增 33 处重要城市与历史地标标注，订正挪威豪斯、皮特堡及北美马鹿等中文译名，并修复北美“威尔士亲王堡”误链威尔士国家问题。",
+   "en": "Applied Central & Western Canada and northern US player feedback across all 11 official languages (moved Edmonton from Wetaskiwin to Titaga, added 33 major cities and landmarks, refined Chinese names including Norway House, Fort Pitt, and North American elk) and fixed false Wales country tooltip links on Prince of Wales Fort."
+  },
+  "auto": true
+ },
+ {
   "id": "ck3-1.22.0",
   "version": "1.22.0",
   "date": "2026-12-25",
