@@ -39,7 +39,7 @@ LIVE = 'https://lore.wangyufeng.org'
 REPOS = {  # steam id -> 仓库（与 build/i18n.py 的 MODS 一致）
     '3830305546': 'eu5-location-descriptions', '3833397845': 'eu5-character-descriptions',
     '3838927963': 'eu5-descriptions-expanded', '3864936534': 'eu5-more-historical-events', '3833082096': 'eu4-province-descriptions',
-    '3846107142': 'ck3-descriptions-expanded', '3845677160': 'v3-descriptions-expanded',
+    '3846107142': 'ck3-descriptions-expanded', '3865758641': 'ck3-historical-echoes', '3845677160': 'v3-descriptions-expanded',
 }
 os.environ['PATH'] = os.pathsep.join(['/opt/homebrew/bin', '/usr/local/bin', str(Path.home() / '.local/bin'), os.environ.get('PATH', '')])
 if not os.environ.get('CLOUDFLARE_API_TOKEN') and CF_TOKEN.exists():
@@ -103,9 +103,12 @@ def run(*cmd: str, timeout: int = 3600) -> str:
 def latest_tags() -> dict[str, str]:
     out = {}
     for mid, repo in REPOS.items():
-        tag = subprocess.run(['git', '-C', str(MOD_ROOT / repo), 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'],
-                             capture_output=True, text=True, check=True).stdout.strip()
-        out[mid] = tag[1:]
+        r = subprocess.run(['git', '-C', str(MOD_ROOT / repo), 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'],
+                           capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            out[mid] = r.stdout.strip()[1:]
+        else:
+            out[mid] = '1.0.0'
     return out
 
 

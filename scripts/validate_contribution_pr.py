@@ -40,6 +40,7 @@ MOD_KEY_BY_ID = {
     "3864936534": ("eu5", "events", "eu5-more-historical-events"),
     "3833082096": ("eu4", "eu4", "eu4-province-descriptions"),
     "3846107142": ("ck3", "ck3", "ck3-descriptions-expanded"),
+    "3865758641": ("ck3", "ck3-events", "ck3-historical-echoes"),
     "3845677160": ("v3", "v3", "v3-descriptions-expanded"),
 }
 ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,120}$")

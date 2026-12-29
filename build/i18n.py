@@ -1,4 +1,6 @@
-"""四款 P 社游戏、6 款 Mod 与 11 种官方语言的统一元数据。"""
+"""四款 P 社游戏、8 款 Mod 与 11 种官方语言的统一元数据。"""
+
+CK3_EVENTS_MOD_ID = "3865758641"
 
 LANGS = [
     ("zh", "simp_chinese", "简体中文", "zh-Hans"),
@@ -72,9 +74,9 @@ GAMES = {
             "pl": "Crusader Kings III", "ru": "Crusader Kings III", "tr": "Crusader Kings III",
             "ja": "Crusader Kings III", "ko": "Crusader Kings III",
         },
-        "mods": ["3846107142"],
+        "mods": ["3846107142", CK3_EVENTS_MOD_ID],
         "kinds": [
-            "hegemony", "empire", "titular_empire", "kingdom", "titular_kingdom", "duchy", "titular_duchy",
+            "hegemony", "event", "empire", "titular_empire", "kingdom", "titular_kingdom", "duchy", "titular_duchy",
             "county", "barony", "character", "dynasty", "house", "culture", "heritage", "language",
             "holy_site", "project",
         ],
@@ -199,7 +201,12 @@ MODS = {
     "3846107142": {
         "game": "ck3", "repo": "ck3-descriptions-expanded", "version": "1.4.0",
         "zh": "CK3 更多词条描述", "en": "CK3 Descriptions Expanded",
-        "kinds": GAMES["ck3"]["kinds"],
+        "kinds": [k for k in GAMES["ck3"]["kinds"] if k != "event"],
+    },
+    CK3_EVENTS_MOD_ID: {
+        "game": "ck3", "repo": "ck3-historical-echoes", "version": "1.0.0",
+        "zh": "CK3 更多历史事件", "en": "CK3 More Historical Events",
+        "kinds": ["event"],
     },
     "3845677160": {
         "game": "v3", "repo": "v3-descriptions-expanded", "version": "1.3.0",
@@ -218,6 +225,8 @@ def bucket_of(game, kind):
         if kind == "event":
             return "event"
         return "other"
+    if game == "ck3" and kind == "event":
+        return "event"
     return "all"
 
 
@@ -228,6 +237,7 @@ META_SHARDS = {
     ("eu5", "other"): 32,
     ("eu4", "all"): 16,
     ("ck3", "all"): 32,
+    ("ck3", "event"): 16,
     ("v3", "all"): 16,
 }
 

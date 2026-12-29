@@ -30,6 +30,7 @@ READ_PATHS = {
     "eu5-more-historical-events": ["data", "mod_template/main_menu/gfx/interface/illustrations/event/more_historical_events", "mod_template/in_game/common/scripted_triggers"],
     "eu4-province-descriptions": ["content", "data"],
     "ck3-descriptions-expanded": ["data", "translations"],
+    "ck3-historical-echoes": ["data"],
     "v3-descriptions-expanded": ["data", "translations"],
 }
 FLAT_DIST = {"ck3-descriptions-expanded", "v3-descriptions-expanded"}
@@ -47,6 +48,20 @@ def repo_dir(repo):
     return os.path.join(MOD_ROOT, repo)
 
 
+def _latest_tag_or_none(repo):
+    r = subprocess.run(
+        ["git", "-C", repo_dir(repo), "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*"],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0:
+        return None
+    tag = r.stdout.strip()
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        raise SystemExit(f"{repo}: 最新标签不是 vX.Y.Z：{tag!r}")
+    return tag
+
+
 def latest_tag(repo):
     tag = _git(repo_dir(repo), "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*").strip()
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
@@ -55,7 +70,17 @@ def latest_tag(repo):
 
 
 def version(repo):
-    return latest_tag(repo)[1:]
+    tag = _latest_tag_or_none(repo)
+    if tag:
+        return tag[1:]
+    # 首次发版尚未打 v1.0.0 标签前的平滑兜底：读取仓库 tools/build.py 中的 MOD_VERSION 或 dist descriptor.mod
+    d = repo_dir(repo)
+    build_py = os.path.join(d, "tools", "build.py")
+    if os.path.isfile(build_py):
+        m = re.search(r'^MOD_VERSION\s*=\s*["\'](\d+\.\d+\.\d+)["\']', open(build_py, encoding="utf-8").read(), re.M)
+        if m:
+            return m.group(1)
+    return "1.0.0"
 
 
 def _read_flat_dist_version(out):
@@ -113,7 +138,9 @@ def _build_flat_dist_from_tag(repo, tag, ver):
 
 def source_dir(repo):
     """返回与最新标签内容一致的目录：仓库本身（干净且无未发布改动）或标签导出的缓存。"""
-    d, tag, paths = repo_dir(repo), latest_tag(repo), READ_PATHS[repo]
+    d, tag, paths = repo_dir(repo), _latest_tag_or_none(repo), READ_PATHS[repo]
+    if not tag:
+        return d
     dirty = _git(d, "status", "--porcelain", "--", *paths).strip()
     ahead = subprocess.run(["git", "-C", d, "diff", "--quiet", tag, "--", *paths]).returncode != 0
     if not dirty and not ahead:

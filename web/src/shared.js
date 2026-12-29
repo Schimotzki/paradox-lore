@@ -2,6 +2,7 @@ import MOD_VERSIONS from './mod-versions.js'
 // 四作 11 语共享元数据、翻译词典、分片寻址与站内超链接渲染（Worker 与浏览器共用）
 
 export const SITE = 'https://lore.wangyufeng.org'
+export const CK3_EVENTS_MOD_ID = '3865758641'
 
 export const LANGS = [
   { code: 'zh', native: '简体中文', bcp47: 'zh-Hans', locale: 'zh_CN' },
@@ -50,9 +51,9 @@ export const GAMES = {
   ck3: {
     id: 'ck3', prefix: 'ck3/', short: { zh: 'CK3', en: 'CK3' },
     name: { zh: '十字军之王 3', en: 'Crusader Kings III', ja: 'Crusader Kings III', ko: '크루세이더 킹즈 III' },
-    mods: ['3846107142'],
+    mods: ['3846107142', CK3_EVENTS_MOD_ID],
     defaultKind: 'county',
-    kinds: ['hegemony', 'empire', 'titular_empire', 'kingdom', 'titular_kingdom', 'duchy', 'titular_duchy', 'county', 'barony',
+    kinds: ['hegemony', 'event', 'empire', 'titular_empire', 'kingdom', 'titular_kingdom', 'duchy', 'titular_duchy', 'county', 'barony',
       'character', 'dynasty', 'house', 'culture', 'heritage', 'language', 'holy_site', 'project'],
   },
   v3: {
@@ -73,7 +74,8 @@ export const MODS = {
       'religious_school', 'religious_aspect', 'god', 'holy_site', 'chivalric_order'] },
   3864936534: { game: 'eu5', repo: 'eu5-more-historical-events', ver: '1.0.0', zh: 'EU5 更多历史事件', en: 'EU5 More Historical Events', kinds: ['event'] },
   3833082096: { game: 'eu4', repo: 'eu4-province-descriptions', ver: '1.3.2', zh: 'EU4 每省历史与奇观介绍', en: 'EU4 Province & Great Project Descriptions', kinds: ['province', 'wonder'] },
-  3846107142: { game: 'ck3', repo: 'ck3-descriptions-expanded', ver: '1.4.1', zh: 'CK3 更多词条描述', en: 'CK3 Descriptions Expanded', kinds: GAMES.ck3.kinds },
+  3846107142: { game: 'ck3', repo: 'ck3-descriptions-expanded', ver: '1.4.1', zh: 'CK3 更多词条描述', en: 'CK3 Descriptions Expanded', kinds: GAMES.ck3.kinds.filter((k) => k !== 'event') },
+  3865758641: { game: 'ck3', repo: 'ck3-historical-echoes', ver: '1.0.0', zh: 'CK3 更多历史事件', en: 'CK3 More Historical Events', kinds: ['event'] },
   3845677160: { game: 'v3', repo: 'v3-descriptions-expanded', ver: '1.3.0', zh: '维多利亚 3 更多词条描述', en: 'Victoria 3 Descriptions Expanded', kinds: GAMES.v3.kinds },
 }
 // 版本号由 build/build_data.py 按各仓库最新发布标签生成，覆盖上面的占位值
@@ -91,11 +93,11 @@ export const UI = {
     changes: (n) => `${n.toLocaleString('en-US')} 个条目`, unchanged: '这一版没有改动正文。',
     pages: '分页', prev: '上一页', next: '下一页',
     fallbackNotice: (avail) => `该模组暂未覆盖当前语言（已支持：${avail}），以下展示英文正文。`,
-    siteDesc: 'H2O 制作的六款 P 社历史描述 Mod 全量多语种百科：涵盖《欧陆风云 5》《欧陆风云 4》《十字军之王 3》《维多利亚 3》共 66,907 条词条。',
+    siteDesc: 'H2O 制作的八款 P 社历史与描述 Mod 全量多语种百科：涵盖《欧陆风云 5》《欧陆风云 4》《十字军之王 3》《维多利亚 3》全部历史词条与古画事件。',
     eu5Lead: (n) => `收录 H2O 为《欧陆风云 5》制作的四款历史与描述 Mod 全部 ${n.toLocaleString()} 篇条目（11 种官方语言），涵盖地图词条与 2,300+ 历史事件古画。`,
-    evHistorical: '史实背景', evChoices: '事件抉择', evHistBadge: '史实选项', evArtSource: '画作档案', evAllPacks: '全部地区与主题', evAllEras: '全部时期', evSearchPlaceholder: '搜索事件名、国家、年份、画作或画家…',
-    portalLead: (game, n, langs) => `收录《${game}》描述 Mod 全部 ${n.toLocaleString()} 篇词条（支持 ${langs} 种官方语言），支持分类浏览、筛选表格与站内词条互链。`,
-    changelogDesc: '六款 P 社描述 Mod 历次更新的逐条正文对比。',
+    evHistorical: '史实背景', evChoices: '事件抉择', evHistBadge: '史实选项', evArtSource: '画作档案', evAllPacks: '全部地区与主题', evAllEras: '全部时期', evAllTracks: '全部事件类型', evSearchPlaceholder: '搜索事件名、国家、年份、画作或画家…', evCk3SearchPlaceholder: '搜索事件名、领地、年份、画作、馆藏或画家…',
+    portalLead: (game, n, langs) => `收录《${game}》历史与描述 Mod 全部 ${n.toLocaleString()} 篇词条（支持 ${langs} 种官方语言），支持分类浏览、筛选表格与站内词条互链。`,
+    changelogDesc: '八款 P 社历史与描述 Mod 历次更新的逐条正文对比。',
     pickHint: '点击地图上的任意地块，这里会列出模组里与它相关的全部条目。',
     noresult: '没有匹配的词条', loading: '正在载入', filterAll: '搜索全部列…', rowsCount: (a, b) => `${a.toLocaleString()} / ${b.toLocaleString()}`,
     supportedLangs: '支持语种', langsN: (n) => `${n} 种语言`, browseAll: '查看全部',
@@ -172,11 +174,11 @@ export const UI = {
     changes: (n) => `${n.toLocaleString('en-US')} entries`, unchanged: 'No text changes in this version.',
     pages: 'Pages', prev: 'Previous', next: 'Next',
     fallbackNotice: (avail) => `This mod is not yet translated into this language (available: ${avail}). Showing English text.`,
-    siteDesc: "Multilingual wiki of 66,907 historical descriptions across H2O's six Paradox grand strategy mods for EU5, EU4, CK3, and Victoria 3.",
+    siteDesc: "Multilingual wiki of historical descriptions and illustrated events across H2O's eight Paradox grand strategy mods for EU5, EU4, CK3, and Victoria 3.",
     eu5Lead: (n) => `All ${n.toLocaleString()} entries from H2O's four Europa Universalis V lore & event mods in 11 official languages, including interactive map entries and 2,300+ illustrated historical events.`,
-    evHistorical: 'Historical Context', evChoices: 'Event Choices', evHistBadge: 'Historical', evArtSource: 'Artwork archive', evAllPacks: 'All regions & themes', evAllEras: 'All eras', evSearchPlaceholder: 'Search events, countries, years, paintings, or artists…',
-    portalLead: (game, n, langs) => `All ${n.toLocaleString()} entries from the ${game} description mod (${langs} languages), with category index, filterable tables and cross-links.`,
-    changelogDesc: 'Entry-by-entry diffs across all six Paradox description mods.',
+    evHistorical: 'Historical Context', evChoices: 'Event Choices', evHistBadge: 'Historical', evArtSource: 'Artwork archive', evAllPacks: 'All regions & themes', evAllEras: 'All eras', evAllTracks: 'All event types', evSearchPlaceholder: 'Search events, countries, years, paintings, or artists…', evCk3SearchPlaceholder: 'Search events, titles, years, artworks, museums, or artists…',
+    portalLead: (game, n, langs) => `All ${n.toLocaleString()} entries from H2O's ${game} lore mods (${langs} languages), with category index, filterable tables and cross-links.`,
+    changelogDesc: 'Entry-by-entry diffs across all Paradox lore & event mods.',
     pickHint: 'Click any location on the map to see every related mod entry.',
     noresult: 'No matching entries', loading: 'Loading', filterAll: 'Filter all columns…', rowsCount: (a, b) => `${a.toLocaleString()} / ${b.toLocaleString()}`,
     supportedLangs: 'Languages', langsN: (n) => `${n} languages`, browseAll: 'Browse all',
@@ -663,9 +665,12 @@ export const FIELDS = {
   wikidata: { zh: 'Wikidata', en: 'Wikidata' },
   region_pack: { zh: '地区与主题', en: 'Region & Theme' },
   era: { zh: '年代', en: 'Era / Years' },
+  event_type: { zh: '事件类型', en: 'Event type' },
+  bookmarks: { zh: '适用剧本', en: 'Bookmarks' },
   character: { zh: '历史人物', en: 'Historical figure' },
   artwork: { zh: '配图画作', en: 'Artwork' },
   artist: { zh: '画家', en: 'Artist' },
+  museum: { zh: '馆藏机构', en: 'Collection' },
 }
 
 export const RELS = {
@@ -684,6 +689,8 @@ export const RELS = {
   hubs: { zh: '州内城市与枢纽', en: 'Cities & hubs' },
   traits: { zh: '州特质', en: 'State traits' },
   related_locations: { zh: '相关地点', en: 'Related locations' },
+  event_chain: { zh: '同系列事件链', en: 'Event chain' },
+  cultures: { zh: '相关文化与传承', en: 'Related cultures & heritages' },
 }
 
 export const humanizeKind = (k) => String(k || '').split('_').filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join(' ')
@@ -713,6 +720,9 @@ export function modKinds(mid, buildGames = null) {
   if (String(mid) === '3838927963') {
     return gameKinds('eu5', buildGames).filter((k) => k !== 'location' && k !== 'character' && k !== 'event')
   }
+  if (String(mid) === '3846107142') {
+    return gameKinds('ck3', buildGames).filter((k) => k !== 'event')
+  }
   return m.kinds || []
 }
 export const fieldLabel = (k, lang) => FIELDS[k]?.[lang] || FIELDS[k]?.en || k
@@ -736,6 +746,7 @@ export function bucketOf(game, kind) {
     if (kind === 'event') return 'event'
     return 'other'
   }
+  if (game === 'ck3' && kind === 'event') return 'event'
   return 'all'
 }
 

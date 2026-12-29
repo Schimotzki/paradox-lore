@@ -333,7 +333,8 @@ html[lang="fr"], html[lang="de"], html[lang="es"], html[lang="pt-BR"], html[lang
 .portal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
 .portal-head h1 { margin: 0 0 6px; }
 .portal-head .lead { margin: 0; color: var(--muted); max-width: 560px; }
-.portal-mod { flex: none; min-width: 280px; max-width: 380px; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 2px; }
+.portal-mod { flex: none; min-width: 280px; max-width: 400px; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 2px; }
+.pm-item + .pm-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .pm-name { font-weight: 600; font-size: 14.5px; margin-bottom: 8px; }
 .pm-name .ver { font-weight: 400; color: var(--faint); font-size: 12.5px; margin-left: 4px; }
 .pm-act { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -850,6 +851,19 @@ html[lang="fr"], html[lang="de"], html[lang="es"], html[lang="pt-BR"], html[lang
   border-radius: 3px;
   font-size: 14.5px;
   transition: border-color 0.12s ease, background 0.12s ease;
+}
+.ev-opt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ev-opt-flv {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-style: italic;
 }
 .ev-opts li.is-hist {
   border-left: 3px solid #b89448;

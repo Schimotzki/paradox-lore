@@ -21,6 +21,7 @@ from collections import defaultdict
 
 import yaml
 
+import build_ck3_events
 import build_eu5_events
 import ck3_names
 import game_loc
@@ -44,6 +45,8 @@ EU5_EXP_REPO = mod_sources.source_dir("eu5-descriptions-expanded")
 EU5_EVENTS_REPO = mod_sources.source_dir("eu5-more-historical-events")
 EU4_REPO = mod_sources.source_dir("eu4-province-descriptions")
 CK3_REPO = mod_sources.source_dir("ck3-descriptions-expanded")
+CK3_EVENTS_REPO = mod_sources.source_dir("ck3-historical-echoes")
+CK3_EVENTS_ART_ROOT = mod_sources.repo_dir("ck3-historical-echoes")
 V3_REPO = mod_sources.source_dir("v3-descriptions-expanded")
 
 EU5_NAME_OVERRIDE = {"CHI": "YUA", "YUA": "YUA", "JAP": "ASK"}
@@ -1123,7 +1126,50 @@ def build_ck3(meta_shards, tx_data, search_rows, names_out):
             if code not in ("en", "zh") and nm.get(code) and nm[code] != nm["en"]:
                 names_out[("ck3", code)][kind][eid] = nm[code]
 
+    ck3_events_tbl, ck3_event_simple_rows = build_ck3_events.build_ck3_events(
+        ck3_events_repo=CK3_EVENTS_REPO,
+        ck3_events_art_root=CK3_EVENTS_ART_ROOT,
+        root_dir=ROOT,
+        out_dir=OUT,
+        loc_map=loc_map,
+        resolve_loc_name=game_loc.resolve_name,
+        entry_names=entry_names,
+        title_kind_by_id=title_kind_by_id,
+        pillar_kind_by_id=pillar_kind_by_id,
+        ck3_ref=ck3_ref,
+        store_entry=store_entry,
+        meta_shards=meta_shards,
+        tx_data=tx_data,
+    )
+    idx_by_kind["event"] = ck3_event_simple_rows
+    featured_ev_ids = [
+        "ck3he_travel.0001",
+        "ck3he_east_asia.0001",
+        "ck3he_global_chains.0001",
+        "ck3he_islamic.0001",
+        "ck3he_west_europe.0001",
+        "ck3he_india_africa_steppe.0001",
+    ]
+    for feid in featured_ev_ids:
+        fnm = entry_names.get(("event", feid))
+        if fnm:
+            featured["event"].append([feid, fnm["en"], fnm["zh"]])
+    if len(featured["event"]) < 6:
+        for row in ck3_event_simple_rows:
+            if len(featured["event"]) >= 6:
+                break
+            if not any(x[0] == row[0] for x in featured["event"]):
+                featured["event"].append([row[0], row[1], row[2]])
+    for row in ck3_event_simple_rows:
+        eid = row[0]
+        nm = entry_names[("event", eid)]
+        search_rows.append(("ck3", "event", eid, nm))
+        for code in langs:
+            if code not in ("en", "zh") and nm.get(code) and nm[code] != nm["en"]:
+                names_out[("ck3", code)]["event"][eid] = nm[code]
+
     write_json(os.path.join(OUT, "idx-ck3.json"), idx_by_kind)
+    write_json(os.path.join(OUT, "idx-ck3-events.json"), ck3_events_tbl)
     counts = {k: len(v) for k, v in idx_by_kind.items()}
     ordered_kinds = resolve_and_warn_kinds("ck3", counts)
     write_json(os.path.join(OUT, "portal", "ck3.json"), {
@@ -1354,8 +1400,8 @@ def build_v3(meta_shards, tx_data, search_rows, names_out):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    # 清理旧的 m/, tx/, names/, search/, t/, p/
-    for sub in ("m", "tx", "names", "search", "portal", "t", "p"):
+    # 清理旧的 m/, tx/, names/, search/, art/, t/, p/
+    for sub in ("m", "tx", "names", "search", "portal", "art", "t", "p"):
         shutil.rmtree(os.path.join(OUT, sub), ignore_errors=True)
 
     meta_shards = defaultdict(lambda: defaultdict(dict))
@@ -1430,7 +1476,10 @@ def main():
             f"{g}:{l}:{b}": tx_shards(g, b, l)
             for g in game_list
             for l in GAME_LANGS[g]
-            for b in (["location", "character", "event", "other"] if g == "eu5" else ["all"])
+            for b in (
+                ["location", "character", "event", "other"] if g == "eu5"
+                else (["all", "event"] if g == "ck3" else ["all"])
+            )
         },
     }
     write_json(os.path.join(OUT, "manifest.json"), manifest)

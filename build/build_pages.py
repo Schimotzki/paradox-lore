@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from html import escape as esc
 
-from i18n import GAME_LANGS, GAMES, LANG_CODES, MODS, resolve_game_kinds
+from i18n import CK3_EVENTS_MOD_ID, GAME_LANGS, GAMES, LANG_CODES, MODS, resolve_game_kinds
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(ROOT, "web", "public")
@@ -40,6 +40,8 @@ def main():
     eu5_idx = json.load(open(os.path.join(DATA, "index.json"), encoding="utf-8"))
     eu4_idx = json.load(open(os.path.join(DATA, "idx-eu4.json"), encoding="utf-8"))
     ck3_idx = json.load(open(os.path.join(DATA, "idx-ck3.json"), encoding="utf-8"))
+    ck3_ev_path = os.path.join(DATA, "idx-ck3-events.json")
+    ck3_ev_tbl = json.load(open(ck3_ev_path, encoding="utf-8")) if os.path.exists(ck3_ev_path) else {}
     v3_idx = json.load(open(os.path.join(DATA, "idx-v3.json"), encoding="utf-8"))
 
     # 加载非中英语种译名表
@@ -184,6 +186,24 @@ def main():
     for game, idx_obj in (("ck3", ck3_idx), ("v3", v3_idx)):
         prefix = f"{game}/"
         for kind in active_kinds(game, idx_obj.keys()):
+            if game == "ck3" and kind == "event" and ck3_ev_tbl.get("rows"):
+                ck3_ev_rows = ck3_ev_tbl["rows"]
+                ck3_ev_packs = ck3_ev_tbl.get("packs") or []
+                all_ids[("ck3", "event")] = [r[0] for r in ck3_ev_rows]
+                for lang in GAME_LANGS["ck3"]:
+                    groups = defaultdict(list)
+                    for r in ck3_ev_rows:
+                        pk = ck3_ev_packs[r[3]] if r[3] < len(ck3_ev_packs) else ["global", "其他", "Other"]
+                        g_lbl = pk[1] if lang == "zh" else pk[2]
+                        pri, alt = pick_name("ck3", "event", r[0], r[1], r[2], lang)
+                        groups[(r[3], g_lbl)].append((f"event/{r[0]}", pri, alt))
+                    secs = []
+                    for (_, g_lbl), items in sorted(groups.items(), key=lambda x: x[0][0]):
+                        items.sort(key=lambda x: x[1].casefold())
+                        secs.append(f'<section class="hub-g"><h2>{esc(g_lbl)}</h2>{render_list_links(items, "ck3/", lang)}</section>')
+                    write_text(os.path.join(list_root, "ck3", f"event.{lang}.html"), "".join(secs))
+                    list_files += 1
+                continue
             rows = idx_obj.get(kind, [])
             all_ids[(game, kind)] = [r[0] for r in rows]
             for lang in GAME_LANGS[game]:
@@ -317,9 +337,10 @@ Every entry welcomes factual fixes, expansions, and translation improvements —
 - EU5 Interactive Map (EN / ZH): {SITE}/en/eu5/ , {SITE}/zh/eu5/
 - EU5 Historical Events Index (EN / ZH): {SITE}/en/eu5/list/event , {SITE}/zh/eu5/list/event
 - CK3 Portal (EN / ZH): {SITE}/en/ck3/ , {SITE}/zh/ck3/
+- CK3 Historical Events Index (EN / ZH): {SITE}/en/ck3/list/event , {SITE}/zh/ck3/list/event
 - EU4 Portal (EN / ZH): {SITE}/en/eu4/ , {SITE}/zh/eu4/
 - Victoria 3 Portal (EN / ZH): {SITE}/en/v3/ , {SITE}/zh/v3/
-- Sample Articles (append `.md` for Markdown): {SITE}/en/eu5/location/paris , {SITE}/en/eu5/event/mhe_figures.1116 , {SITE}/en/ck3/county/c_roma , {SITE}/en/eu4/province/183 , {SITE}/en/v3/state/STATE_SVEALAND
+- Sample Articles (append `.md` for Markdown): {SITE}/en/eu5/location/paris , {SITE}/en/eu5/event/mhe_figures.1116 , {SITE}/en/ck3/county/c_roma , {SITE}/en/ck3/event/ck3he_travel.0001 , {SITE}/en/eu4/province/183 , {SITE}/en/v3/state/STATE_SVEALAND
 
 ## Mods on Steam Workshop
 
@@ -330,6 +351,7 @@ Every entry welcomes factual fixes, expansions, and translation improvements —
 - EU5 More Historical Events: https://steamcommunity.com/sharedfiles/filedetails/?id=3864936534
 - EU4 Province & Great Project Descriptions: https://steamcommunity.com/sharedfiles/filedetails/?id=3833082096
 - CK3 Descriptions Expanded: https://steamcommunity.com/sharedfiles/filedetails/?id=3846107142
+- CK3 More Historical Events: https://steamcommunity.com/sharedfiles/filedetails/?id={CK3_EVENTS_MOD_ID}
 - Victoria 3 Descriptions Expanded: https://steamcommunity.com/sharedfiles/filedetails/?id=3845677160
 - Author: https://wangyufeng.org/
 """,

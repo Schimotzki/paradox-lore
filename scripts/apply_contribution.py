@@ -43,6 +43,14 @@ def locate_mod_source(mod_repo: str, game: str, kind: str, entry_id: str) -> pat
                 if hits:
                     return hits[0]
         return None
+    if mod_repo == "ck3-historical-echoes":
+        ns = entry_id.split(".", 1)[0].removeprefix("ck3he_")
+        ev_dir = repo_dir / "data" / "events"
+        if ev_dir.is_dir():
+            hits = sorted(ev_dir.glob(f"*{ns}*.jsonl"))
+            if hits:
+                return hits[0]
+        return None
     # eu5-descriptions-expanded / ck3-descriptions-expanded / v3-descriptions-expanded
     p = repo_dir / "out" / kind / f"{entry_id}.yaml"
     return p if p.is_file() else None

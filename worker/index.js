@@ -12,7 +12,7 @@ import { pickCoordinates, pickLocation } from './map-pick.js'
 import { LOC_POS_SHARDS } from '../web/src/map-data.js'
 import { handleSuggestionsApi } from './suggestions.js'
 import {
-  SITE, LANGS, LANG_CODES, LANG_SET, LANG_MAP, GAME_LANGS, GAME_LIST, GAMES, MODS,
+  SITE, CK3_EVENTS_MOD_ID, LANGS, LANG_CODES, LANG_SET, LANG_MAP, GAME_LANGS, GAME_LIST, GAMES, MODS,
   ui, kindLabel, fieldLabel, relLabel, gameName, gameShort, modName, gameKinds, modKinds,
   esc, fnv, bucketOf, entryKey, entryPath, gameHomePath, listPath, effectiveLang,
   renderRichText, stripLinks, markdownLinks, paras,
@@ -28,7 +28,9 @@ const NAMES_RE = /^names\/(eu5|ck3|v3)\/([a-z]{2})\.json$/
 const TBL_RE = /^tbl\/(eu5|eu4|ck3|v3)\/([a-z_]+)\.json$/
 const EU5_KINDS = new Set(gameKinds('eu5', BUILD.games))
 const EU5_EVENTS_MOD_ID = '3864936534'
+const EVENT_MOD_IDS = { eu5: EU5_EVENTS_MOD_ID, ck3: CK3_EVENTS_MOD_ID }
 const DEFAULT_EU5_EVENT_COVER = 'xf_1116_delacroix_liberty'
+const DEFAULT_CK3_EVENT_COVER = 'ck3_m8_b1066_anglo_norman_embroidery'
 const STEAM_ICON = '<svg class="cta-ico" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M11.98 2a10 10 0 0 0-9.95 9.1l5.35 2.21a2.84 2.84 0 0 1 1.6-.49l2.4-3.48v-.05a3.79 3.79 0 1 1 3.79 3.79h-.09l-3.42 2.44a2.84 2.84 0 0 1-5.65.43L2.2 14.37A10 10 0 1 0 11.98 2Zm-3.6 15.05-1.22-.5a2.14 2.14 0 0 0 3.93-1.15 2.14 2.14 0 0 0-2.14-2.14c-.3 0-.59.06-.86.18l1.26.52a1.57 1.57 0 1 1-1.2 2.9l.23.19Zm6.79-5.23a2.53 2.53 0 1 0 0-5.06 2.53 2.53 0 0 0 0 5.06Zm0-.63a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8Z"/></svg>'
 
 export function steamWorkshopUrl(modId) {
@@ -45,13 +47,25 @@ export function eu5EventCoverStem() {
   return BUILD.eu5EventCover || DEFAULT_EU5_EVENT_COVER
 }
 
+export function ck3EventCoverStem() {
+  return BUILD.ck3EventCover || DEFAULT_CK3_EVENT_COVER
+}
+
+export function eventCoverStem(game) {
+  if (game === 'eu5') return eu5EventCoverStem()
+  if (game === 'ck3') return ck3EventCoverStem()
+  return null
+}
+
 export function eu5EventArtRel(artStem) {
   return artStem ? `${BUILD.data}/art/${encodeURIComponent(artStem)}.webp` : null
 }
 
+export const eventArtRel = eu5EventArtRel
+
 export function eventOgImage(entry, game, kind, lang) {
   if (kind !== 'event') return null
-  const stem = entry?.meta?.art || (game === 'eu5' ? eu5EventCoverStem() : null)
+  const stem = entry?.meta?.art || eventCoverStem(game)
   const rel = eu5EventArtRel(stem)
   if (!rel) return null
   return {
@@ -65,8 +79,9 @@ export function eventOgImage(entry, game, kind, lang) {
 }
 
 export function listOgImage(game, kind, lang) {
-  if (game !== 'eu5' || kind !== 'event') return null
-  const rel = eu5EventArtRel(eu5EventCoverStem())
+  if (kind !== 'event') return null
+  const stem = eventCoverStem(game)
+  const rel = eu5EventArtRel(stem)
   if (!rel) return null
   return {
     url: `${SITE}${rel}`,
@@ -147,6 +162,8 @@ const API_CATALOG_JSON = JSON.stringify({
         { href: `${SITE}/zh/eu5/list/event.md`, type: 'text/markdown' },
         { href: `${SITE}/en/eu4/`, type: 'text/markdown' },
         { href: `${SITE}/en/ck3/`, type: 'text/markdown' },
+        { href: `${SITE}/en/ck3/list/event.md`, type: 'text/markdown' },
+        { href: `${SITE}/zh/ck3/list/event.md`, type: 'text/markdown' },
         { href: `${SITE}/en/v3/`, type: 'text/markdown' },
         { href: `${SITE}/en/changelog.md`, type: 'text/markdown' },
         { href: `${SITE}/zh/changelog.md`, type: 'text/markdown' },
@@ -540,7 +557,7 @@ function articleHtml(entry, game, kind, id, lang) {
     ? `<section class="ev-hist"><h2>${esc(t.evHistorical || (lang === 'zh' ? '史实背景' : 'Historical Context'))}</h2>${paras(evExtra.h).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('')}</section>`
     : ''
   const evOpts = (kind === 'event' && evExtra?.o?.length)
-    ? `<section class="ev-opts"><h2>${esc(t.evChoices || (lang === 'zh' ? '事件抉择' : 'Event Choices'))}</h2><ul>${evExtra.o.map(([lbl, isH]) => `<li${isH ? ' class="is-hist"' : ''}><span>${esc(lbl)}</span>${isH ? `<em class="ev-hbadge">${esc(t.evHistBadge || (lang === 'zh' ? '史实选项' : 'Historical'))}</em>` : ''}</li>`).join('')}</ul></section>`
+    ? `<section class="ev-opts"><h2>${esc(t.evChoices || (lang === 'zh' ? '事件抉择' : 'Event Choices'))}</h2><ul>${evExtra.o.map(([lbl, isH, flv]) => `<li${isH ? ' class="is-hist"' : ''}><div class="ev-opt-main"><span>${esc(lbl)}</span>${flv ? `<p class="ev-opt-flv">${esc(flv)}</p>` : ''}</div>${isH ? `<em class="ev-hbadge">${esc(t.evHistBadge || (lang === 'zh' ? '史实选项' : 'Historical'))}</em>` : ''}</li>`).join('')}</ul></section>`
     : ''
   const body = evBanner + paras(text).map((p) => `<p>${renderRichText(p, lang, game)}</p>`).join('') + evHist + evOpts
 
@@ -590,7 +607,7 @@ function articleHtml(entry, game, kind, id, lang) {
     + `</aside>`
     + `<script type="application/json" id="entry-edit-data">${editMetaJson}</script>`
   const foot = `<footer class="art-foot">${esc(t.from)}${colon(lang)}<strong>${esc(mTitle)}</strong> · <a href="${wsUrl}" target="_blank" rel="noopener">${esc(t.workshop)}</a>${collLink}</footer>`
-  const eventSteamCta = (game === 'eu5' && kind === 'event') ? steamSubscribeCtaHtml(modId || EU5_EVENTS_MOD_ID, lang) : ''
+  const eventSteamCta = (kind === 'event' && EVENT_MOD_IDS[game]) ? steamSubscribeCtaHtml(modId || EVENT_MOD_IDS[game], lang) : ''
   const headBar = `<div class="art-head">`
     + `<div class="art-title"><h1>${esc(name)}</h1>${sub}</div>`
     + `<div class="art-act">`
@@ -642,7 +659,9 @@ export function articleMarkdown(entry, game, kind, id, lang) {
   }
   if (evExtra?.o?.length) {
     lines.push(`## ${t.evChoices || 'Event Choices'}`, '')
-    for (const [lbl, isH] of evExtra.o) lines.push(`- ${lbl}${isH ? ' *(historical)*' : ''}`)
+    for (const [lbl, isH, flv] of evExtra.o) {
+      lines.push(flv ? `- ${lbl}${isH ? ' *(historical)*' : ''} — *${flv}*` : `- ${lbl}${isH ? ' *(historical)*' : ''}`)
+    }
     lines.push('')
   }
   const relGroups = (meta.r || []).filter(([, items]) => items?.length)
@@ -919,8 +938,7 @@ function eu5HomeHtml(lang) {
 function portalHtml(game, portalData, lang) {
   const t = ui(lang)
   const gInfo = BUILD.games[game]
-  const mid = GAMES[game].mods[0]
-  const m = MODS[mid]
+  const gMods = GAMES[game].mods
   const isFallback = effectiveLang(game, lang) !== lang
   const langBadges = GAME_LANGS[game].map((l) => `<span class="ltag${l === lang ? ' on' : ''}">${esc(LANG_MAP[l].native)}</span>`).join('')
   const cards = gameKinds(game, BUILD.games).filter((k) => portalData.counts?.[k]).map((k) => {
@@ -935,15 +953,33 @@ function portalHtml(game, portalData, lang) {
       + `</section>`
   }).join('')
 
+  const modBoxInner = gMods.length === 1
+    ? (() => {
+        const mid = gMods[0]
+        const m = MODS[mid]
+        return `<div class="pm-name">${esc(modName(mid, lang))} <span class="ver">v${esc(m.ver)}</span></div>`
+          + `<div class="pm-act"><a class="btn-primary" href="https://steamcommunity.com/sharedfiles/filedetails/?id=${mid}" target="_blank" rel="noopener">${esc(t.workshop)} ↗</a> `
+          + `<a class="btn" href="${listPath(lang, game, GAMES[game].defaultKind)}">${esc(t.list)}</a> `
+          + `<a class="btn" href="/${lang}/changelog">${esc(t.changelog)}</a></div>`
+      })()
+    : gMods.map((mid) => {
+        const m = MODS[mid]
+        const mk = modKinds(mid, BUILD.games)
+        const firstKind = mk[0] || GAMES[game].defaultKind
+        const btnLabel = mk.length === 1 ? kindLabel(firstKind, lang) : t.list
+        return `<div class="pm-item">`
+          + `<div class="pm-name">${esc(modName(mid, lang))} <span class="ver">v${esc(m.ver)}</span></div>`
+          + `<div class="pm-act"><a class="btn-primary" href="https://steamcommunity.com/sharedfiles/filedetails/?id=${mid}" target="_blank" rel="noopener">${esc(t.workshop)} ↗</a> `
+          + `<a class="btn" href="${listPath(lang, game, firstKind)}">${esc(btnLabel)}</a></div>`
+          + `</div>`
+      }).join('')
+
   return `<article class="article portal-page">`
     + `<div class="portal-head">`
     + `<div><h1>${esc(gameName(game, lang))}</h1>`
     + `<p class="lead">${esc(t.portalLead(gameName(game, lang), gInfo.total, GAME_LANGS[game].length))}</p></div>`
     + `<div class="portal-mod">`
-    + `<div class="pm-name">${esc(modName(mid, lang))} <span class="ver">v${esc(m.ver)}</span></div>`
-    + `<div class="pm-act"><a class="btn-primary" href="https://steamcommunity.com/sharedfiles/filedetails/?id=${mid}" target="_blank" rel="noopener">${esc(t.workshop)} ↗</a> `
-    + `<a class="btn" href="${listPath(lang, game, GAMES[game].defaultKind)}">${esc(t.list)}</a> `
-    + `<a class="btn" href="/${lang}/changelog">${esc(t.changelog)}</a></div>`
+    + modBoxInner
     + `<div class="pm-langs">${langBadges}</div>`
     + `</div></div>`
     + (isFallback ? fallbackBannerHtml(game, lang) : '')
@@ -1499,8 +1535,8 @@ async function handle(req, env, ctx) {
           .filter((k) => BUILD.games[game].counts[k])
           .map((k) => k === kind ? `<strong>${esc(kindLabel(k, lang))}</strong>` : `<a href="${listPath(lang, game, k)}">${esc(kindLabel(k, lang))}</a>`)
           .join('')
-        const headingRow = (game === 'eu5' && kind === 'event')
-          ? `<div class="list-head"><h1>${esc(kName)} <span class="cnt-h">${cnt}</span></h1>${steamSubscribeCtaHtml(EU5_EVENTS_MOD_ID, lang)}</div>`
+        const headingRow = (kind === 'event' && EVENT_MOD_IDS[game])
+          ? `<div class="list-head"><h1>${esc(kName)} <span class="cnt-h">${cnt}</span></h1>${steamSubscribeCtaHtml(EVENT_MOD_IDS[game], lang)}</div>`
           : `<h1>${esc(kName)} <span class="cnt-h">${cnt}</span></h1>`
         const header = `<nav class="crumbs"><a href="${gameHomePath(lang, game)}">${esc(gName)}</a><span>${esc(t.list)}</span></nav>`
           + headingRow

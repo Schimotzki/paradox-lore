@@ -79,10 +79,15 @@ def main():
         count += 1
 
     # 3. CK3 & V3
+    ck3_events_path = os.path.join(DATA, "idx-ck3-events.json")
+    ck3_events_tbl = json.load(open(ck3_events_path, encoding="utf-8")) if os.path.exists(ck3_events_path) else None
     for g in ("ck3", "v3"):
         obj = json.load(open(os.path.join(DATA, f"idx-{g}.json"), encoding="utf-8"))
         for kind, rows in obj.items():
-            write_json(os.path.join(OUT, g, f"{kind}.json"), rows)
+            if g == "ck3" and kind == "event" and ck3_events_tbl:
+                write_json(os.path.join(OUT, g, "event.json"), ck3_events_tbl)
+            else:
+                write_json(os.path.join(OUT, g, f"{kind}.json"), rows)
             count += 1
 
     print(f"[Tables] Done: {count} per-kind table shards in data/tbl/")

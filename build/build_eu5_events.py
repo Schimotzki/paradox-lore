@@ -416,7 +416,6 @@ def sync_event_artworks(mhe_repo: str, root_dir: str, out_dir: str, needed_dds: 
     cache_dir = os.path.join(root_dir, "build", "cache", "art_webp")
     pub_art_dir = os.path.join(out_dir, "art")
     os.makedirs(cache_dir, exist_ok=True)
-    shutil.rmtree(pub_art_dir, ignore_errors=True)
     os.makedirs(pub_art_dir, exist_ok=True)
 
     tasks = []

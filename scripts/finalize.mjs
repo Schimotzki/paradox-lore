@@ -52,7 +52,7 @@ renameSync(tmp, dataPath)
 renameSync(join(DIST, 'index.html'), join(DIST, 'shell.html'))
 
 // 清理仅用于构建期、浏览器与 Worker 均不读取的原始大索引文件
-for (const dead of ['index.json', 'idx-rest.json', 'idx-eu4.json', 'idx-ck3.json', 'idx-v3.json', 'idx-map.json', 'labels.json']) {
+for (const dead of ['index.json', 'idx-rest.json', 'idx-eu4.json', 'idx-ck3.json', 'idx-ck3-events.json', 'idx-v3.json', 'idx-map.json', 'labels.json']) {
   const fp = join(dataPath, dead)
   if (existsSync(fp)) unlinkSync(fp)
 }
@@ -206,12 +206,18 @@ if (existsSync(keyPath)) {
 }
 
 const EU5_EVENT_COVER_PREFS = ['xf_1116_delacroix_liberty', 'longitude_orrery_wright', 'hokusai_great_wave', 'constantinople_bosphorus']
+const CK3_EVENT_COVER_PREFS = ['ck3_m8_b1066_anglo_norman_embroidery', 'ck3_m1_kaifeng', 'ck3_m1_paris', 'ck3_m5_byz_magnaura_throne']
 const artDir = join(dataPath, 'art')
 let eu5EventCover = null
+let ck3EventCover = null
 if (existsSync(artDir)) {
   const arts = readdirSync(artDir).filter((f) => f.endsWith('.webp')).sort()
-  const preferred = EU5_EVENT_COVER_PREFS.find((stem) => arts.includes(`${stem}.webp`))
-  eu5EventCover = preferred || (arts[0] ? arts[0].slice(0, -5) : null)
+  const eu5Arts = arts.filter((f) => !f.startsWith('ck3_'))
+  const ck3Arts = arts.filter((f) => f.startsWith('ck3_'))
+  const eu5Pref = EU5_EVENT_COVER_PREFS.find((stem) => eu5Arts.includes(`${stem}.webp`))
+  eu5EventCover = eu5Pref || (eu5Arts[0] ? eu5Arts[0].slice(0, -5) : null)
+  const ck3Pref = CK3_EVENT_COVER_PREFS.find((stem) => ck3Arts.includes(`${stem}.webp`))
+  ck3EventCover = ck3Pref || (ck3Arts[0] ? ck3Arts[0].slice(0, -5) : null)
 }
 
 writeFileSync(
@@ -224,6 +230,7 @@ writeFileSync(
     txShards: manifest.txShards,
     kinds: manifest.games.eu5.counts,
     eu5EventCover,
+    ck3EventCover,
     packed: PACK,
     map,
   }, null, 2)}\n`,

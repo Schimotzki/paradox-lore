@@ -152,6 +152,11 @@ class ValidateContributionTests(unittest.TestCase):
 
     def test_rejects_private_and_credentialed_urls_and_maps_7th_mod(self):
         self.assertEqual(v.MOD_KEY_BY_ID.get("3864936534"), ("eu5", "events", "eu5-more-historical-events"))
+        self.assertEqual(v.MOD_KEY_BY_ID.get("3865758641"), ("ck3", "ck3-events", "ck3-historical-echoes"))
+        ck3_ev = app.locate_mod_source("ck3-historical-echoes", "ck3", "event", "ck3he_travel.0001")
+        if (ROOT.parent / "ck3-historical-echoes").is_dir():
+            self.assertIsNotNone(ck3_ev)
+            self.assertEqual(ck3_ev.name, "m1_travel.jsonl")
         for bad_url in (
             "http://localhost/test",
             "http://127.0.0.1/test",

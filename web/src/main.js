@@ -415,6 +415,63 @@ async function initTable(root = document, savedTableState = null) {
         initialSortCol: 1, rowHeight: 38, minWidth: 920, initialState: savedTableState,
       })
       return
+    } else if (g === 'ck3' && k === 'event') {
+      const packCnt = new Map(), eraCnt = new Map(), trackCnt = new Map()
+      for (const r of raw.rows) {
+        packCnt.set(r[3], (packCnt.get(r[3]) || 0) + 1)
+        eraCnt.set(r[4], (eraCnt.get(r[4]) || 0) + 1)
+        trackCnt.set(r[6], (trackCnt.get(r[6]) || 0) + 1)
+      }
+      const facets = [
+        {
+          type: 'pills', key: 'p', label: fieldLabel('region_pack', LANG),
+          options: [
+            ['', T.evAllPacks || (isZh ? '全部' : 'All'), raw.rows.length],
+            ...raw.packs.map((p, idx) => [String(idx), isZh ? p[1] : p[2], packCnt.get(idx) || 0]).filter((x) => x[2] > 0),
+          ],
+        },
+        {
+          type: 'select', key: 'e', label: fieldLabel('era', LANG),
+          options: [
+            ['', T.evAllEras || (isZh ? '全部时期' : 'All eras'), raw.rows.length],
+            ...raw.eras.map((e, idx) => [String(idx), isZh ? e[1] : e[2], eraCnt.get(idx) || 0]).filter((x) => x[2] > 0),
+          ],
+        },
+        {
+          type: 'select', key: 't', label: fieldLabel('event_type', LANG),
+          options: [
+            ['', T.evAllTracks || (isZh ? '全部事件类型' : 'All types'), raw.rows.length],
+            ...(raw.tracks || []).map((tr, idx) => [String(idx), isZh ? tr[1] : tr[2], trackCnt.get(idx) || 0]).filter((x) => x[2] > 0),
+          ],
+        },
+      ]
+      cols = [
+        { label: '', thumb: true, width: '78px' },
+        { label: kindLabel('event', LANG), primary: true, width: '24%' },
+        { label: fieldLabel('region_pack', LANG), width: '13%' },
+        { label: fieldLabel('era', LANG), width: '10%' },
+        { label: fieldLabel('event_type', LANG), width: '11%' },
+        { label: fieldLabel('artwork', LANG) },
+      ]
+      rows = raw.rows.map((r) => {
+        const [pri, alt] = pickLocal(nmMap, 'event', r[0], r[1], r[2])
+        const pk = raw.packs[r[3]] ? (isZh ? raw.packs[r[3]][1] : raw.packs[r[3]][2]) : ''
+        const yr = r[5] || (raw.eras[r[4]] ? (isZh ? raw.eras[r[4]][1] : raw.eras[r[4]][2]) : '')
+        const trk = raw.tracks?.[r[6]] ? (isZh ? raw.tracks[r[6]][1] : raw.tracks[r[6]][2]) : ''
+        const artTitle = isZh ? (r[10] || r[9] || '') : (r[9] || r[10] || '')
+        const artist = isZh ? (r[12] || r[11] || '') : (r[11] || r[12] || '')
+        const artDisp = artist ? `${artTitle} · ${artist}` : artTitle
+        const thumb = r[13] ? `${DATA}/art/${encodeURIComponent(r[13])}.webp` : ''
+        const v = [thumb, pri, pk, yr, trk, artDisp]
+        const hay = [pri, alt, r[1], r[2], pk, yr, trk, r[7], r[8], r[9], r[10], r[11], r[12], r[0]].filter(Boolean).join(' ').toLowerCase()
+        return { href: entryPath(LANG, 'ck3', 'event', r[0]), v, f: { p: r[3], e: r[4], t: r[6] }, hay }
+      })
+      activeTableCtrl = mountTable(slot, {
+        cols, rows, lang: LANG, onNavigate: softNav, facets,
+        searchPlaceholder: T.evCk3SearchPlaceholder || (isZh ? '搜索事件名、领地、年份、画作、馆藏或画家…' : 'Search events, titles, years, artworks, museums, or artists…'),
+        initialSortCol: 1, rowHeight: 38, minWidth: 920, initialState: savedTableState,
+      })
+      return
     } else if (g === 'eu5') {
       minWidth = 560
       cols = [
