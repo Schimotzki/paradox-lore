@@ -38,7 +38,7 @@ ALERT_STATE = STATE_DIR / 'lore_sync_alert.json'
 LIVE = 'https://lore.wangyufeng.org'
 REPOS = {  # steam id -> 仓库（与 build/i18n.py 的 MODS 一致）
     '3830305546': 'eu5-location-descriptions', '3833397845': 'eu5-character-descriptions',
-    '3838927963': 'eu5-descriptions-expanded', '3864936534': 'eu5-historical-echoes', '3833082096': 'eu4-province-descriptions',
+    '3838927963': 'eu5-descriptions-expanded', '3864936534': 'eu5-more-historical-events', '3833082096': 'eu4-province-descriptions',
     '3846107142': 'ck3-descriptions-expanded', '3845677160': 'v3-descriptions-expanded',
 }
 os.environ['PATH'] = os.pathsep.join(['/opt/homebrew/bin', '/usr/local/bin', str(Path.home() / '.local/bin'), os.environ.get('PATH', '')])

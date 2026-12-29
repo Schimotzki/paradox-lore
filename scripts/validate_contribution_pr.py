@@ -37,7 +37,7 @@ MOD_KEY_BY_ID = {
     "3830305546": ("eu5", "location", "eu5-location-descriptions"),
     "3833397845": ("eu5", "character", "eu5-character-descriptions"),
     "3838927963": ("eu5", "expanded", "eu5-descriptions-expanded"),
-    "3864936534": ("eu5", "events", "eu5-historical-echoes"),
+    "3864936534": ("eu5", "events", "eu5-more-historical-events"),
     "3833082096": ("eu4", "eu4", "eu4-province-descriptions"),
     "3846107142": ("ck3", "ck3", "ck3-descriptions-expanded"),
     "3845677160": ("v3", "v3", "v3-descriptions-expanded"),

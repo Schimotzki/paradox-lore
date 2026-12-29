@@ -131,8 +131,8 @@ const checks = [
       assert.ok(evList.text.includes(`/${lang}/eu5/event/`), `eu5 event list links in ${lang}`)
       assert.ok(evList.text.includes('class="steam-cta"') && evList.text.includes('https://steamcommunity.com/sharedfiles/filedetails/?id=3864936534'), `eu5 event list has Steam Workshop CTA in ${lang}`)
       assert.ok(evList.text.includes('property="og:image" content="https://lore.wangyufeng.org/data/') && evList.text.includes('/art/') && evList.text.includes('name="twitter:card" content="summary_large_image"'), `eu5 event list has artwork OG/Twitter card in ${lang}`)
-      const evArt = await get(`/${lang}/eu5/event/he_figures.1116`)
-      assert.equal(evArt.status, 200, `eu5 event he_figures.1116 ${lang}`)
+      const evArt = await get(`/${lang}/eu5/event/mhe_figures.1116`)
+      assert.equal(evArt.status, 200, `eu5 event mhe_figures.1116 ${lang}`)
       assert.ok(evArt.text.includes('class="steam-cta"') && evArt.text.includes('https://steamcommunity.com/sharedfiles/filedetails/?id=3864936534'), `eu5 event detail has Steam Workshop CTA in ${lang}`)
       assert.ok(evArt.text.includes('class="ev-art"') && evArt.text.includes('.webp"'), `event artwork banner in ${lang}`)
       assert.ok(evArt.text.includes('property="og:image" content="https://lore.wangyufeng.org/data/') && evArt.text.includes('property="og:image:type" content="image/webp"') && evArt.text.includes('name="twitter:card" content="summary_large_image"') && evArt.text.includes('rel="preload" as="image"'), `event og:image, twitter card & preload in ${lang}`)
@@ -141,15 +141,24 @@ const checks = [
       assert.ok(!evArt.text.includes('[ROOT.') && !evArt.text.includes('#color_'), `no raw script leak in event ${lang}`)
       assert.ok(evArt.text.includes('3864936534'), `event links Workshop 3864936534 in ${lang}`)
     }
-    const evZh = await get('/zh/eu5/event/he_figures.1116')
+    const evZh = await get('/zh/eu5/event/mhe_figures.1116')
     const artSrc = evZh.text.match(/<figure class="ev-art"><img src="([^"]+)"/)?.[1]
     assert.ok(artSrc && artSrc.endsWith('.webp'), 'event artwork src extracted')
     const artRes = await request(artSrc, {}, 'buffer')
     assert.equal(artRes.status, 200, `event artwork ${artSrc} returns 200`)
     assert.ok(artRes.buf.byteLength > 2000, 'event artwork WebP non-empty')
-    const evMd = await get('/zh/eu5/event/he_figures.1116.md')
+    const evMd = await get('/zh/eu5/event/mhe_figures.1116.md')
     assert.equal(evMd.status, 200)
     assert.ok(evMd.text.includes('3864936534') && evMd.text.startsWith('# '), 'event .md export works')
+    const evEnMd = await get('/en/eu5/event/mhe_figures.1116.md')
+    assert.equal(evEnMd.status, 200, 'eu5 event en .md works')
+    assert.ok(evEnMd.text.includes('3864936534') && evEnMd.text.startsWith('# '), 'event en .md export works')
+    const evOld = await get('/zh/eu5/event/he_figures.1116')
+    assert.equal(evOld.status, 301, 'legacy he_* event redirects 301')
+    assert.equal(evOld.headers.get('location'), '/zh/eu5/event/mhe_figures.1116')
+    const evOldMd = await get('/en/eu5/event/he_figures.1116.md')
+    assert.equal(evOldMd.status, 301, 'legacy he_*.md event redirects 301')
+    assert.equal(evOldMd.headers.get('location'), '/en/eu5/event/mhe_figures.1116.md')
   },
   // 5. EU4 门户 + 省份 + 奇观 + 非中英回退提示
   async () => {

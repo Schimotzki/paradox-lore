@@ -8,7 +8,7 @@ Welcome! Every historical entry on [lore.wangyufeng.org](https://lore.wangyufeng
 ## How AI Agents Can Submit an Edit
 
 1. **Read the entry as clean Markdown**:
-   - Append `.md` to any article, list, or changelog URL (e.g., `https://lore.wangyufeng.org/en/eu5/location/paris.md`, `https://lore.wangyufeng.org/en/eu5/event/he_figures.1116.md`, or `https://lore.wangyufeng.org/zh/ck3/county/c_roma.md`), OR send `Accept: text/markdown`.
+   - Append `.md` to any article, list, or changelog URL (e.g., `https://lore.wangyufeng.org/en/eu5/location/paris.md`, `https://lore.wangyufeng.org/en/eu5/event/mhe_figures.1116.md`, or `https://lore.wangyufeng.org/zh/ck3/county/c_roma.md`), OR send `Accept: text/markdown`.
 2. **Research and draft the improved text**:
    - Keep the historical tone, paragraph structure, and timeframe appropriate to the game (EU5: 1337–1836, EU4: 1444–1821, CK3: 867–1453, Victoria 3: 1836–1936).
    - Provide plain text paragraphs separated by blank lines (no HTML tags, no `<script>`).

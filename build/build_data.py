@@ -41,7 +41,7 @@ CACHE = os.path.join(ROOT, "build", "cache")
 EU5_LOC_REPO = mod_sources.source_dir("eu5-location-descriptions")
 EU5_CHAR_REPO = mod_sources.source_dir("eu5-character-descriptions")
 EU5_EXP_REPO = mod_sources.source_dir("eu5-descriptions-expanded")
-EU5_EVENTS_REPO = mod_sources.source_dir("eu5-historical-echoes")
+EU5_EVENTS_REPO = mod_sources.source_dir("eu5-more-historical-events")
 EU4_REPO = mod_sources.source_dir("eu4-province-descriptions")
 CK3_REPO = mod_sources.source_dir("ck3-descriptions-expanded")
 V3_REPO = mod_sources.source_dir("v3-descriptions-expanded")
@@ -660,7 +660,7 @@ def build_eu5(meta_shards, tx_data, search_rows, names_out):
         return [[i, (entry_names.get((kind, i)) or {}).get("en", i), (entry_names.get((kind, i)) or {}).get("zh", i)] for i in ids]
 
     events_tbl = build_eu5_events.build_eu5_events(
-        he_repo=EU5_EVENTS_REPO,
+        mhe_repo=EU5_EVENTS_REPO,
         root_dir=ROOT,
         out_dir=OUT,
         loc_map=loc_map,

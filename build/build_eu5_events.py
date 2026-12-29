@@ -13,15 +13,15 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from i18n import CODE_TO_PDX, GAME_LANGS
 
 PILLAR_NAMESPACE = {
-    "A": "he_cities", "B": "he_monuments", "C": "he_world_era", "D": "he_characters",
-    "E": "he_epic", "F": "he_culture_estate", "G": "he_world_life",
-    "P1": "he_east_asia", "P2": "he_west_europe", "P3": "he_central_north",
-    "P4": "he_east_europe", "P5": "he_islamic", "P6": "he_south_se_asia",
-    "P7": "he_africa_americas",
-    "XF": "he_figures", "XA": "he_asia_exp", "XE": "he_europe_exp",
-    "XM": "he_easteu_mena_exp", "XG": "he_global_amaf_exp",
-    "V1E": "he_v110_early", "V1S": "he_v110_sandbox",
-    "V1C": "he_v110_chains", "V1F": "he_v110_figures",
+    "A": "mhe_cities", "B": "mhe_monuments", "C": "mhe_world_era", "D": "mhe_characters",
+    "E": "mhe_epic", "F": "mhe_culture_estate", "G": "mhe_world_life",
+    "P1": "mhe_east_asia", "P2": "mhe_west_europe", "P3": "mhe_central_north",
+    "P4": "mhe_east_europe", "P5": "mhe_islamic", "P6": "mhe_south_se_asia",
+    "P7": "mhe_africa_americas",
+    "XF": "mhe_figures", "XA": "mhe_asia_exp", "XE": "mhe_europe_exp",
+    "XM": "mhe_easteu_mena_exp", "XG": "mhe_global_amaf_exp",
+    "V1E": "mhe_v110_early", "V1S": "mhe_v110_sandbox",
+    "V1C": "mhe_v110_chains", "V1F": "mhe_v110_figures",
 }
 
 # 11 clean Civilization / Theme categories (key, zh, en)
@@ -223,8 +223,8 @@ def _humanize_id(raw: str) -> str:
     return " ".join(w.capitalize() for w in s.split("_") if w)
 
 
-def _parse_lineage_tags(he_repo: str) -> dict[str, list[str]]:
-    path = os.path.join(he_repo, "mod_template", "in_game", "common", "scripted_triggers", "he_lineage_triggers.txt")
+def _parse_lineage_tags(mhe_repo: str) -> dict[str, list[str]]:
+    path = os.path.join(mhe_repo, "mod_template", "in_game", "common", "scripted_triggers", "mhe_lineage_triggers.txt")
     if not os.path.exists(path):
         return {}
     out = {}
@@ -235,7 +235,7 @@ def _parse_lineage_tags(he_repo: str) -> dict[str, list[str]]:
         if not s:
             continue
         if cur is None:
-            m = re.match(r"^(he_(?:lineage|sphere)_[a-z0-9_]+)\s*=\s*\{", s)
+            m = re.match(r"^(mhe_(?:lineage|sphere)_[a-z0-9_]+)\s*=\s*\{", s)
             if m:
                 cur = m.group(1)
                 out[cur] = []
@@ -409,9 +409,9 @@ def _convert_one_dds(dds_path: str, cache_webp: str) -> tuple[str, bool]:
     return os.path.basename(cache_webp), True
 
 
-def sync_event_artworks(he_repo: str, root_dir: str, out_dir: str, needed_dds: set[str]) -> int:
+def sync_event_artworks(mhe_repo: str, root_dir: str, out_dir: str, needed_dds: set[str]) -> int:
     dds_dir = os.path.join(
-        he_repo, "mod_template", "main_menu", "gfx", "interface", "illustrations", "event", "historical_echoes"
+        mhe_repo, "mod_template", "main_menu", "gfx", "interface", "illustrations", "event", "more_historical_events"
     )
     cache_dir = os.path.join(root_dir, "build", "cache", "art_webp")
     pub_art_dir = os.path.join(out_dir, "art")
@@ -449,7 +449,7 @@ def sync_event_artworks(he_repo: str, root_dir: str, out_dir: str, needed_dds: s
 
 def build_eu5_events(
     *,
-    he_repo: str,
+    mhe_repo: str,
     root_dir: str,
     out_dir: str,
     loc_map: dict,
@@ -461,14 +461,14 @@ def build_eu5_events(
     tx_data,
 ):
     print("[EU5 Events] Loading More Historical Events (3864936534)...")
-    data_dir = os.path.join(he_repo, "data")
+    data_dir = os.path.join(mhe_repo, "data")
     langs = GAME_LANGS["eu5"]
 
     manifest = json.load(open(os.path.join(data_dir, "artworks_manifest.json"), encoding="utf-8"))
     art_by_event = {}
     needed_dds = set()
     for row in manifest.get("artworks") or []:
-        dds = row.get("dds_file") or ""
+        dds = row.get("art_file") or row.get("jpg_file") or row.get("dds_file") or ""
         if dds:
             needed_dds.add(dds)
         for eid in [row.get("event_id")] + list(row.get("shared_event_ids") or []):
@@ -495,8 +495,8 @@ def build_eu5_events(
             if isinstance(d, dict):
                 tr_by_lang[lang].update(d)
 
-    lineage_tags = _parse_lineage_tags(he_repo)
-    sync_event_artworks(he_repo, root_dir, out_dir, needed_dds)
+    lineage_tags = _parse_lineage_tags(mhe_repo)
+    sync_event_artworks(mhe_repo, root_dir, out_dir, needed_dds)
 
     def get_ent_name(kind: str, eid: str, lang: str) -> str:
         nm = entry_names.get((kind, eid))
@@ -560,7 +560,7 @@ def build_eu5_events(
                 return GENERIC_NOUNS["culture"].get(lang, "our culture")
             if tok.startswith("ROOT.GetCountry.Custom("):
                 return GENERIC_NOUNS["realm"].get(lang, "our realm")
-            if tok in ("target_character.GetName", "target_character.GetNameWithNoTooltip", "he_char.GetName", "he_char.GetNameWithNoTooltip"):
+            if tok in ("target_character.GetName", "target_character.GetNameWithNoTooltip", "mhe_char.GetName", "mhe_char.GetNameWithNoTooltip"):
                 cid = ctx.get("char_id")
                 if cid and ("character", cid) in entry_names:
                     return make_link_or_text("character", cid, lang, allow_links)
@@ -570,7 +570,7 @@ def build_eu5_events(
                     or GENERIC_NOUNS["ruler"].get(lang, "the figure")
                 )
             for pk, pmap in PRONOUNS.items():
-                if tok in (f"target_character.{pk}", f"he_char.{pk}"):
+                if tok in (f"target_character.{pk}", f"mhe_char.{pk}"):
                     return pmap.get(lang, pmap["en"])
             if tok == "target_location.GetName":
                 loc_id = ctx.get("loc_id")
@@ -688,7 +688,7 @@ def build_eu5_events(
             }
 
             art_row = art_by_event.get(eid) or {}
-            dds_file = art_row.get("dds_file") or ""
+            dds_file = art_row.get("art_file") or row.get("jpg_file") or row.get("dds_file") or ""
             art_stem = os.path.splitext(dds_file)[0]
 
             nm = {}

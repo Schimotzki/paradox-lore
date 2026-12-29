@@ -187,7 +187,7 @@ MODS = {
         ],
     },
     "3864936534": {
-        "game": "eu5", "repo": "eu5-historical-echoes", "version": "1.0.0",
+        "game": "eu5", "repo": "eu5-more-historical-events", "version": "1.0.0",
         "zh": "EU5 更多历史事件", "en": "EU5 More Historical Events",
         "kinds": ["event"],
     },

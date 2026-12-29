@@ -163,6 +163,14 @@ function wantsMarkdown(req) {
   return a.indexOf('text/markdown') < a.indexOf('text/html')
 }
 
+function legacyEu5EventRedirectPath(lang, rawSeg, search = '') {
+  const decoded = safeDecode(rawSeg)
+  const isMd = decoded.endsWith('.md')
+  const baseId = isMd ? decoded.slice(0, -3) : decoded
+  if (!baseId.startsWith('he_') || !ID_RE.test(baseId)) return null
+  return `/${lang}/eu5/event/${encodeURIComponent(`m${baseId}`)}${isMd ? '.md' : ''}${search}`
+}
+
 function redirect301(location) {
   return new Response(null, {
     status: 301,
@@ -1403,8 +1411,12 @@ async function handle(req, env, ctx) {
     }, { variant: asMd ? 'md' : '', varyAccept: parts.length === 1 && !isFrag })
   }
 
-  // 5. 旧 EU5 无前缀链接 301 永久重定向至 /{lang}/eu5/...（零断链）
+  // 5. 旧 EU5 无前缀链接 301 永久重定向至 /{lang}/eu5/...（零断链；旧 he_* 事件一步直跳至 mhe_*）
   if (parts[0] === 'map' || parts[0] === 'list' || EU5_KINDS.has(parts[0])) {
+    if (parts[0] === 'event' && parts.length === 2) {
+      const legacyEv = legacyEu5EventRedirectPath(lang, parts[1], url.search)
+      if (legacyEv) return redirect301(legacyEv)
+    }
     const dest = `/${lang}/eu5/${parts.join('/')}`
     return redirect301(`${dest}${url.search}`)
   }
@@ -1518,6 +1530,12 @@ async function handle(req, env, ctx) {
       }, { variant: asMd && !isMdExt ? 'md' : '', allowFrag: !isMdExt, varyAccept: !isMdExt && !isFrag })
     }
     return notFound(env, origin, lang, isFrag)
+  }
+
+  // 6c-2. 旧 EU5 历史事件命名空间 he_* 301 永久重定向至 mhe_*（含 .md 后缀与查询串）
+  if (game === 'eu5' && sub.length === 2 && sub[0] === 'event') {
+    const legacyEv = legacyEu5EventRedirectPath(lang, sub[1], url.search)
+    if (legacyEv) return redirect301(legacyEv)
   }
 
   // 6d. 条目 Markdown 版

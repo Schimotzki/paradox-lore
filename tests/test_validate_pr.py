@@ -151,7 +151,7 @@ class ValidateContributionTests(unittest.TestCase):
             self.assertEqual(errs, [], f"README example failed validation: {errs}")
 
     def test_rejects_private_and_credentialed_urls_and_maps_7th_mod(self):
-        self.assertIn("3864936534", v.MOD_KEY_BY_ID)
+        self.assertEqual(v.MOD_KEY_BY_ID.get("3864936534"), ("eu5", "events", "eu5-more-historical-events"))
         for bad_url in (
             "http://localhost/test",
             "http://127.0.0.1/test",

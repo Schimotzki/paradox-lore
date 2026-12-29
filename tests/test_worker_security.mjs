@@ -285,20 +285,20 @@ test('AI markdown helpers produce CJK-aware token counts, rich article metadata,
     meta: {
       mod: '3864936534',
       wd: 'Q90',
-      art: 'he_test_art',
+      art: 'mhe_test_art',
       art_url: 'https://commons.wikimedia.org/wiki/File:Test.jpg',
       f: [['country', 'country/FRA', 'France', '法国']],
       r: [['countries', [['country/FRA', 'France', '法国']]]],
       s: ['https://en.wikipedia.org/wiki/France'],
     },
-  }, 'eu5', 'event', 'he_test.1', 'en')
+  }, 'eu5', 'event', 'mhe_test.1', 'en')
   assert.ok(md.includes('https://www.wikidata.org/wiki/Q90'))
-  assert.ok(md.includes('/art/he_test_art.webp'))
+  assert.ok(md.includes('/art/mhe_test_art.webp'))
   assert.ok(md.includes('https://commons.wikimedia.org/wiki/File:Test.jpg'))
   assert.ok(md.includes('https://lore.wangyufeng.org/en/eu5/country/FRA'))
 
-  const lmd = listMarkdownFromHtml('<ul class="cols"><li><a href="/zh/eu5/event/he_1">事件甲</a></li></ul>', 'eu5', 'event', 'zh', 1)
-  assert.ok(lmd.includes('# 历史事件') && lmd.includes('[事件甲](https://lore.wangyufeng.org/zh/eu5/event/he_1)'))
+  const lmd = listMarkdownFromHtml('<ul class="cols"><li><a href="/zh/eu5/event/mhe_1">事件甲</a></li></ul>', 'eu5', 'event', 'zh', 1)
+  assert.ok(lmd.includes('# 历史事件') && lmd.includes('[事件甲](https://lore.wangyufeng.org/zh/eu5/event/mhe_1)'))
 
   const cmd = changelogMarkdown([
     { id: 'events-1.0.0', mod: '3864936534', version: '1.0.0', date: '2026-12-28', count: { zh: 10, en: 10 }, title: { zh: '首发', en: 'Initial' }, summary: { zh: '首批事件', en: 'First batch' } },

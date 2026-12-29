@@ -7,7 +7,7 @@ test('classifyNavigation distinguishes popstate/back targets from current render
   // User clicked from list -> entry (currentPath is entry), then pressed Back (targetPath is list)
   assert.equal(
     classifyNavigation({
-      currentPath: '/zh/eu5/event/he_figures.1116',
+      currentPath: '/zh/eu5/event/mhe_figures.1116',
       targetPath: '/zh/eu5/list/event',
       hasLiveMap: false,
     }),
@@ -17,8 +17,8 @@ test('classifyNavigation distinguishes popstate/back targets from current render
   // Clicking a hash link on the same already-rendered path stays same-path
   assert.equal(
     classifyNavigation({
-      currentPath: '/zh/eu5/event/he_figures.1116',
-      targetPath: '/zh/eu5/event/he_figures.1116',
+      currentPath: '/zh/eu5/event/mhe_figures.1116',
+      targetPath: '/zh/eu5/event/mhe_figures.1116',
       hasLiveMap: false,
     }),
     'same-path',

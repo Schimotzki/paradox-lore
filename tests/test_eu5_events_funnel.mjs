@@ -19,7 +19,7 @@ const EU5_EVENT_WORKSHOP_URL = 'https://steamcommunity.com/sharedfiles/filedetai
 const SHELL_HTML = `<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="utf-8" /><title>Shell</title>${BUILD.map.sheetTag}</head><body><header id="top"></header><main id="page" class="page"></main>${BUILD.map.appTag}</body></html>`
 
 function makeMockEnv() {
-  const sampleId = 'he_figures.1116'
+  const sampleId = 'mhe_figures.1116'
   const key = entryKey('eu5', 'event', sampleId)
   const h = fnv(key)
   const mShardNum = String(h % BUILD.metaShards['eu5:event']).padStart(3, '0')
@@ -83,8 +83,8 @@ function makeMockEnv() {
 
   const routes = new Map([
     ['/shell.html', new Response(SHELL_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })],
-    [`${BUILD.data}/list/eu5/event.en.html`, new Response('<ul class="cols"><li><a href="/en/eu5/event/he_figures.1116">Delacroix</a></li></ul>')],
-    [`${BUILD.data}/list/eu5/event.zh.html`, new Response('<ul class="cols"><li><a href="/zh/eu5/event/he_figures.1116">德拉克洛瓦</a></li></ul>')],
+    [`${BUILD.data}/list/eu5/event.en.html`, new Response('<ul class="cols"><li><a href="/en/eu5/event/mhe_figures.1116">Delacroix</a></li></ul>')],
+    [`${BUILD.data}/list/eu5/event.zh.html`, new Response('<ul class="cols"><li><a href="/zh/eu5/event/mhe_figures.1116">德拉克洛瓦</a></li></ul>')],
     [`${BUILD.data}/list/eu5/location.en.html`, new Response('<ul class="cols"><li><a href="/en/eu5/location/paris">Paris</a></li></ul>')],
     [`${BUILD.data}/m/eu5/${bucketOf('eu5', 'event')}/${mShardNum}.json`, Response.json(metaShard)],
     [`${BUILD.data}/tx/eu5/en/${bucketOf('eu5', 'event')}/${tShardEn}.json`, Response.json(txEn)],
@@ -158,7 +158,7 @@ test('EU5 single event page renders localized Steam Workshop CTA and event-speci
     ['en', 'Subscribe on Steam', 'Artwork: Liberty Leading the People, Eugène Delacroix, 1830'],
     ['zh', 'Steam 订阅 Mod', '画作：《自由引导人民》，欧仁·德拉克洛瓦（1830）'],
   ]) {
-    const res = await worker.fetch(new Request(`https://lore.wangyufeng.org/${lang}/eu5/event/he_figures.1116`), env, { waitUntil() {} })
+    const res = await worker.fetch(new Request(`https://lore.wangyufeng.org/${lang}/eu5/event/mhe_figures.1116`), env, { waitUntil() {} })
     assert.equal(res.status, 200)
     const body = await res.text()
 
@@ -219,4 +219,21 @@ test('built EU5 event shards have 100% WebP artwork coverage and valid list cove
     }
   }
   assert.ok(totalEvents >= 2518, `expected at least 2518 EU5 events, found ${totalEvents}`)
+})
+
+test('Legacy EU5 event URLs with he_* prefix permanently redirect (301) to mhe_* including .md and query string', async () => {
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } }
+  const env = makeMockEnv()
+  const cases = [
+    ['/zh/eu5/event/he_figures.1116', '/zh/eu5/event/mhe_figures.1116'],
+    ['/en/eu5/event/he_figures.1116.md', '/en/eu5/event/mhe_figures.1116.md'],
+    ['/fr/eu5/event/he_cities.1001?ref=old', '/fr/eu5/event/mhe_cities.1001?ref=old'],
+    ['/zh/event/he_figures.1116', '/zh/eu5/event/mhe_figures.1116'],
+    ['/en/event/he_figures.1116.md?src=bot', '/en/eu5/event/mhe_figures.1116.md?src=bot'],
+  ]
+  for (const [reqPath, expectedLocation] of cases) {
+    const res = await worker.fetch(new Request(`https://lore.wangyufeng.org${reqPath}`), env, { waitUntil() {} })
+    assert.equal(res.status, 301, `expected 301 for ${reqPath}`)
+    assert.equal(res.headers.get('Location'), expectedLocation, `unexpected Location for ${reqPath}`)
+  }
 })

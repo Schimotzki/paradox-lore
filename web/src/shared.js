@@ -71,7 +71,7 @@ export const MODS = {
   3838927963: { game: 'eu5', repo: 'eu5-descriptions-expanded', ver: '1.5.0', zh: 'EU5 描述扩展：国家、文化、王朝及更多', en: 'EU5 Descriptions Expanded: Countries, Cultures, Dynasties & More',
     kinds: ['country', 'dynasty', 'culture', 'culture_group', 'language', 'language_family', 'religion', 'religion_group',
       'religious_school', 'religious_aspect', 'god', 'holy_site', 'chivalric_order'] },
-  3864936534: { game: 'eu5', repo: 'eu5-historical-echoes', ver: '1.0.0', zh: 'EU5 更多历史事件', en: 'EU5 More Historical Events', kinds: ['event'] },
+  3864936534: { game: 'eu5', repo: 'eu5-more-historical-events', ver: '1.0.0', zh: 'EU5 更多历史事件', en: 'EU5 More Historical Events', kinds: ['event'] },
   3833082096: { game: 'eu4', repo: 'eu4-province-descriptions', ver: '1.3.2', zh: 'EU4 每省历史与奇观介绍', en: 'EU4 Province & Great Project Descriptions', kinds: ['province', 'wonder'] },
   3846107142: { game: 'ck3', repo: 'ck3-descriptions-expanded', ver: '1.4.1', zh: 'CK3 更多词条描述', en: 'CK3 Descriptions Expanded', kinds: GAMES.ck3.kinds },
   3845677160: { game: 'v3', repo: 'v3-descriptions-expanded', ver: '1.3.0', zh: '维多利亚 3 更多词条描述', en: 'Victoria 3 Descriptions Expanded', kinds: GAMES.v3.kinds },

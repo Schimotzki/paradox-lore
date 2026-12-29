@@ -319,7 +319,7 @@ Every entry welcomes factual fixes, expansions, and translation improvements —
 - CK3 Portal (EN / ZH): {SITE}/en/ck3/ , {SITE}/zh/ck3/
 - EU4 Portal (EN / ZH): {SITE}/en/eu4/ , {SITE}/zh/eu4/
 - Victoria 3 Portal (EN / ZH): {SITE}/en/v3/ , {SITE}/zh/v3/
-- Sample Articles (append `.md` for Markdown): {SITE}/en/eu5/location/paris , {SITE}/en/eu5/event/he_figures.1116 , {SITE}/en/ck3/county/c_roma , {SITE}/en/eu4/province/183 , {SITE}/en/v3/state/STATE_SVEALAND
+- Sample Articles (append `.md` for Markdown): {SITE}/en/eu5/location/paris , {SITE}/en/eu5/event/mhe_figures.1116 , {SITE}/en/ck3/county/c_roma , {SITE}/en/eu4/province/183 , {SITE}/en/v3/state/STATE_SVEALAND
 
 ## Mods on Steam Workshop
 

@@ -35,7 +35,7 @@ def locate_mod_source(mod_repo: str, game: str, kind: str, entry_id: str) -> pat
     if mod_repo == "eu5-character-descriptions":
         p = repo_dir / "out" / f"{entry_id}.yaml"
         return p if p.is_file() else None
-    if mod_repo == "eu5-historical-echoes":
+    if mod_repo == "eu5-more-historical-events":
         ns = entry_id.split(".", 1)[0]
         for base in (repo_dir / "data", repo_dir / "events"):
             if base.is_dir():
