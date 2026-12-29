@@ -421,7 +421,7 @@ def sync_event_artworks(he_repo: str, root_dir: str, out_dir: str, needed_dds: s
 
     tasks = []
     for dds_name in sorted(needed_dds):
-        stem = dds_name[:-4] if dds_name.endswith(".dds") else dds_name
+        stem = os.path.splitext(dds_name)[0]
         src = os.path.join(dds_dir, dds_name)
         if not os.path.exists(src):
             continue
@@ -689,7 +689,7 @@ def build_eu5_events(
 
             art_row = art_by_event.get(eid) or {}
             dds_file = art_row.get("dds_file") or ""
-            art_stem = dds_file[:-4] if dds_file.endswith(".dds") else dds_file
+            art_stem = os.path.splitext(dds_file)[0]
 
             nm = {}
             texts = {}
