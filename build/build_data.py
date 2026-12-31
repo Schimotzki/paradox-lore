@@ -722,6 +722,7 @@ def build_eu5(meta_shards, tx_data, search_rows, names_out):
 # 2. EU4 (1 Mod, 3,411 entries: 3,272 provinces + 139 wonders, zh/en)
 # =====================================================================
 def build_eu4(meta_shards, tx_data, search_rows):
+    eu4_credits = load_credits("eu4")
     print("[EU4] Reading provinces & wonders...")
     prov_meta = {}
     for f in sorted(glob.glob(os.path.join(EU4_REPO, "content", "entries", "*", "*.yaml"))):
@@ -824,6 +825,8 @@ def build_eu4(meta_shards, tx_data, search_rows):
             "s": d.get("sources") or [], "c": {"en": crumbs_en, "zh": crumbs_zh},
             "f": inf, "r": rel,
         }
+        if ("province", pid) in eu4_credits:
+            meta["cr"] = eu4_credits[("province", pid)]
         texts = {"en": (d.get("en") or "").strip(), "zh": (d.get("zh") or "").strip()}
         store_entry(meta_shards, tx_data, "eu4", "province", pid, meta, nm, texts)
         idx_provs.append([
@@ -863,6 +866,8 @@ def build_eu4(meta_shards, tx_data, search_rows):
             "s": d.get("sources") or [], "c": {"en": crumbs_en, "zh": crumbs_zh},
             "f": inf, "r": [],
         }
+        if ("wonder", wid) in eu4_credits:
+            meta["cr"] = eu4_credits[("wonder", wid)]
         texts = {"en": (d.get("en") or "").strip(), "zh": (d.get("zh") or "").strip()}
         store_entry(meta_shards, tx_data, "eu4", "wonder", wid, meta, nm, texts)
         pnm = entry_names.get(("province", pid), {"en": "", "zh": ""})
@@ -1184,6 +1189,7 @@ def build_ck3(meta_shards, tx_data, search_rows, names_out):
 # 4. Victoria 3 (1 Mod, 6,957 entries, 13 kinds, 11 languages)
 # =====================================================================
 def build_v3(meta_shards, tx_data, search_rows, names_out):
+    v3_credits = load_credits("v3")
     print("[V3] Loading official 11-lang localization...")
     langs = GAME_LANGS["v3"]
     loc_map = game_loc.load_game("v3", langs)
@@ -1378,6 +1384,8 @@ def build_v3(meta_shards, tx_data, search_rows, names_out):
             "mod": "3845677160", "k": kind, "n": {"en": nm["en"], "zh": nm["zh"]},
             "s": [], "c": {"en": crumbs_en, "zh": crumbs_zh}, "f": inf, "r": rel,
         }
+        if (kind, eid) in v3_credits:
+            meta["cr"] = v3_credits[(kind, eid)]
         store_entry(meta_shards, tx_data, "v3", kind, eid, meta, nm, texts)
         idx_by_kind[kind].append([eid, nm["en"], nm["zh"], parent_en, parent_zh])
         if len(featured[kind]) < 8 and (ent.get("priority") == "high" or len(featured[kind]) < 6):

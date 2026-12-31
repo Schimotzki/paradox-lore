@@ -147,6 +147,7 @@ def sync(force: bool) -> int:
         return 0
     log('需要同步：' + ('；'.join(f'{k} {v}' for k, v in changed.items()) or '强制重建'))
     run('uv', 'run', 'python', 'build/changelog_sync.py')
+    run('uv', 'run', 'python', 'build/community.py')
     run('uv', 'run', 'python', 'build/build_data.py')
     run('uv', 'run', 'python', 'build/build_tables.py')
     run('uv', 'run', 'python', 'build/changelog.py')
