@@ -16,6 +16,7 @@ ANCIENT = f"{MODS}/eu5-location-descriptions/tasks/ancient_cities.tsv"
 WORKSHOP = {"zh": "创意工坊", "en": "Workshop"}
 REDDIT = {"zh": "Reddit", "en": "Reddit"}
 BILIBILI = {"zh": "B 站", "en": "Bilibili"}
+GITHUB = {"zh": "GitHub", "en": "GitHub"}
 
 
 def ancient_city_tiles():
@@ -85,6 +86,19 @@ CREDITS = [
          "zh": "作为当地人热心投稿并扩写沃里克郡历史介绍",
          "en": "local community write-up expanding the County of Warwickshire description",
          "entries": [["county", "c_warwickshire"]]},
+    ]},
+    {"name": "Schimotzki", "url": "https://github.com/Schimotzki", "platform": GITHUB, "items": [
+        {"game": "v3", "mod": "v3", "version": "1.8.2",
+         "zh": "校订汉阳铁厂、东洋工业、中国通商银行、高千穗制作所、川崎造船所与瑞记洋行等 6 家东亚历史公司史实与译名",
+         "en": "corrected historical facts and naming for 6 East Asian company entries (Hanyang Ironworks, Toyo Kogyo, Imperial Bank of China, Takachiho Seisakusho, Kawasaki Dockyard, and Arnhold, Karberg & Co.)",
+         "entries": [
+             ["company", "company_Chongqing"],
+             ["company", "company_Mazda"],
+             ["company", "company_Bank_IBC"],
+             ["company", "company_Olympus"],
+             ["company", "company_Kawasaki"],
+             ["company", "company_Arnhold"],
+         ]},
     ]},
 ]
 
