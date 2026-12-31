@@ -123,7 +123,7 @@ const checks = [
     }
     const r2 = await get('/en/eu5/location/aabenraa')
     assert.equal(r2.status, 200)
-    assert.ok(r2.text.includes('/en/eu5/country/DAN'), 'aabenraa should link to /en/eu5/country/DAN')
+    assert.ok(r2.text.includes('/en/eu5/country/SLV'), 'aabenraa should link to /en/eu5/country/SLV')
     // EU5 More Historical Events (3864936534) 列表、正文、全幅古画 WebP 与 Markdown 校验
     for (const lang of ['zh', 'en', 'fr', 'ja']) {
       const evList = await get(`/${lang}/eu5/list/event`)
