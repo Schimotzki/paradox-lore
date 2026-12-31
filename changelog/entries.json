@@ -1,5 +1,23 @@
 [
  {
+  "id": "v3-1.8.2",
+  "version": "1.8.2",
+  "date": "2026-12-31",
+  "mod": "3845677160",
+  "repo": "v3-descriptions-expanded",
+  "from": "v1.8.1",
+  "to": "v1.8.2",
+  "title": {
+   "zh": "校订汉阳铁厂、东洋工业、中国通商银行、高千穗制作…",
+   "en": "Corrected historical details"
+  },
+  "summary": {
+   "zh": "校订汉阳铁厂、东洋工业、中国通商银行、高千穗制作所、川崎造船所与瑞记洋行等东亚历史公司史实与译名（全 11 语）。",
+   "en": "Corrected historical details and naming for several East Asian companies (Hanyang Ironworks, Toyo Kogyo, Imperial Bank of China, Takachiho Seisakusho, Kawasaki Dockyard, and Arnhold, Karberg & Co.) across all 11 official languages."
+  },
+  "auto": true
+ },
+ {
   "id": "tiles-1.5.10",
   "version": "1.5.10",
   "date": "2026-12-31",
