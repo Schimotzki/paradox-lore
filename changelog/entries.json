@@ -1,5 +1,131 @@
 [
  {
+  "id": "tiles-1.5.10",
+  "version": "1.5.10",
+  "date": "2026-12-31",
+  "mod": "3830305546",
+  "repo": "eu5-location-descriptions",
+  "from": "v1.5.9",
+  "to": "v1.5.10",
+  "title": {
+   "zh": "处理加利福尼亚及下加利福尼亚玩家反馈",
+   "en": "Applied California"
+  },
+  "summary": {
+   "zh": "处理加利福尼亚及下加利福尼亚玩家反馈（全 11 种官方语言同步）：支持单地块多座后世城市并列标注与全语种超链接防误链（如圣何塞与奥克兰、圣迭戈/蒂华纳/墨西加利），补齐加州与下加州主要城市，将萨克拉门托、贝克斯菲尔德、弗雷斯诺、斯托克顿与奥克兰迁回准确地块，并修正多处中文标点后多余空格。",
+   "en": "Applied California and Baja California player feedback across all 11 official languages: added plural multi-city later-city support (San Jose & Oakland on Chochenyo; San Diego, Tijuana, and Mexicali on Kumeyaay) with full tooltip-link protection, added major California and Baja California cities, relocated misplaced Sacramento, Bakersfield, Fresno, Stockton, and Oakland lines to their accurate tiles, and cleaned up minor Chinese spacing."
+  },
+  "auto": true
+ },
+ {
+  "id": "v3-1.8.1",
+  "version": "1.8.1",
+  "date": "2026-12-30",
+  "mod": "3845677160",
+  "repo": "v3-descriptions-expanded",
+  "from": "v1.8.0",
+  "to": "v1.8.1",
+  "title": {
+   "zh": "修正多位君主和将领的传记",
+   "en": "Corrected biographies of rulers"
+  },
+  "summary": {
+   "zh": "修正多位君主和将领的传记，补充人物、企业与城镇历史，精简宗教介绍并校订运河和建筑史。",
+   "en": "Corrected biographies of rulers and commanders, restored missing people, companies and towns, and revised religious and architectural histories."
+  },
+  "auto": true
+ },
+ {
+  "id": "ck3-1.23.1",
+  "version": "1.23.1",
+  "date": "2026-12-30",
+  "mod": "3846107142",
+  "repo": "ck3-descriptions-expanded",
+  "from": "v1.23.0",
+  "to": "v1.23.1",
+  "title": {
+   "zh": "修正同名人物和地点的误配",
+   "en": "Corrected mistaken identities"
+  },
+  "summary": {
+   "zh": "修正同名人物和地点的误配，补写人物生平并精简部分王国和帝国的介绍。",
+   "en": "Corrected mistaken identities and place links, expanded short biographies and tightened several kingdom and empire histories."
+  },
+  "auto": true
+ },
+ {
+  "id": "eu4-1.3.5",
+  "version": "1.3.5",
+  "date": "2026-12-30",
+  "mod": "3833082096",
+  "repo": "eu4-province-descriptions",
+  "from": "v1.3.4",
+  "to": "v1.3.5",
+  "title": {
+   "zh": "订正省份和伟大工程的史实",
+   "en": "Corrected historical details across provinces"
+  },
+  "summary": {
+   "zh": "订正省份和伟大工程的史实，补齐漏译，精简过长的提示文字。",
+   "en": "Corrected historical details across provinces and Great Projects, restored missing translations and shortened long tooltips."
+  },
+  "auto": true
+ },
+ {
+  "id": "expanded-1.6.3",
+  "version": "1.6.3",
+  "date": "2026-12-30",
+  "mod": "3838927963",
+  "repo": "eu5-descriptions-expanded",
+  "from": "v1.6.2",
+  "to": "v1.6.3",
+  "title": {
+   "zh": "修正历史年代、王位继承、语言分类和部分译文",
+   "en": "Corrected historical dates"
+  },
+  "summary": {
+   "zh": "修正历史年代、王位继承、语言分类和部分译文，调整11种语言的长篇浮窗分段。",
+   "en": "Corrected historical dates, dynastic successions, language classifications and translations, and improved the layout of long tooltips across all eleven languages."
+  },
+  "auto": true
+ },
+ {
+  "id": "characters-1.4.2",
+  "version": "1.4.2",
+  "date": "2026-12-30",
+  "mod": "3833397845",
+  "repo": "eu5-character-descriptions",
+  "from": "v1.4.1",
+  "to": "v1.4.2",
+  "title": {
+   "zh": "补上部分事件人物未显示的生平",
+   "en": "Restored biographies for more event characters"
+  },
+  "summary": {
+   "zh": "补上部分事件人物未显示的生平，修正年代、亲属关系、同名误链和日语地名，精简偏离人物本人的家族叙述。",
+   "en": "Restored biographies for more event characters, corrected dates and family relationships, and fixed misleading tooltip links and Japanese place names."
+  },
+  "auto": true
+ },
+ {
+  "id": "tiles-1.5.9",
+  "version": "1.5.9",
+  "date": "2026-12-30",
+  "mod": "3830305546",
+  "repo": "eu5-location-descriptions",
+  "from": "v1.5.8",
+  "to": "v1.5.9",
+  "title": {
+   "zh": "Version 1.5.9",
+   "en": "Version 1.5.9"
+  },
+  "summary": {
+   "zh": "Version 1.5.9: correct local histories, translations and ambiguous tooltip links",
+   "en": "Version 1.5.9: correct local histories, translations and ambiguous tooltip links"
+  },
+  "auto": true
+ },
+ {
   "id": "ck3-1.23.0",
   "version": "1.23.0",
   "date": "2026-12-28",
