@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "d2b41e81-de74-4f6c-8df2-d044d29f7a35",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Chongqing",
+    "lang": "zh",
+    "entry_name": "汉阳铁厂",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/zh/v3/company/company_Chongqing"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "汉阳铁厂于1890年由张之洞在清代武汉创办，是中国近代早期钢铁企业。它与大冶铁矿协同经营，为生铁、钢材供应铁路、兵工及工业建设所需。进入二十世纪后，该厂扩充冶炼与轧钢产能，成为中国早期工业化的标杆企业。至1936年，它仍是华中地区重要的黑色冶金基地。",
+    "suggested_text": "汉阳铁厂于1890年由张之洞在湖北汉阳筹建，1894年建成投产，是中国近代最早的大型官办钢铁企业。1896年改归盛宣怀官督商办，1908年与大冶铁矿、萍乡煤矿合并组建汉冶萍煤铁厂矿公司，为京汉、粤汉等铁路及兵工建设供应钢轨与生铁。\n\n第一次世界大战结束后，受钢价下跌、国内战乱及沉重日债拖累，汉阳铁厂陷入严重亏损，1921年底炼钢炉全部停工，1924年高炉相继熄火，至1925年汉冶萍冶炼生产全面停顿。到1936年，该厂仍处于长期停产闲置状态。",
+    "reason": "修正汉阳铁厂1936年仍在产的史实错误，补充汉冶萍公司合并及1921—1925年全面停产史实",
+    "sources": [
+      "https://zh.wikipedia.org/wiki/%E6%B1%89%E9%98%B3%E9%93%81%E5%8E%82",
+      "https://zh.wikipedia.org/wiki/%E6%B1%89%E5%86%B6%E8%90%8D%E5%85%AC%E5%8F%B8"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

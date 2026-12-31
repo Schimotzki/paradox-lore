@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "8a30b308-8e2b-40e6-a89c-277db67df280",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Bank_IBC",
+    "lang": "zh",
+    "entry_name": "中国通商银行",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/zh/v3/company/company_Bank_IBC"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "中国通商银行于1897年由盛宣怀在上海创办，是第一家按照西方银行制度组织的华资银行。该行在广州、北京、天津、汉口等城市开设机构，发行纸币，并谋求承担全国性金融职能。曾任职于汇丰银行的梅特兰担任经理。1911年政治变局之后，该行于1913年更名为中国商业银行。",
+    "suggested_text": "中国通商银行于1897年由盛宣怀在上海创办，是中国第一家按照西方银行制度组织的华资银行。该行在广州、北京、天津、汉口等商埠开设机构，发行纸币，并一度谋求承担全国性金融职能，初创时聘请曾任职汇丰银行的梅特兰（美德伦）担任经理。辛亥革命后，该行中文行名仍称中国通商银行，仅于1912至1913年间为去除帝制色彩，将英文名称由 Imperial Bank of China 改为 Commercial Bank of China。",
+    "reason": "修正中文行名误改为“中国商业银行”的回译误差，明确仅英文行名变更",
+    "sources": [
+      "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E9%80%9A%E5%95%86%E9%93%B6%E8%A1%8C",
+      "https://en.wikipedia.org/wiki/Commercial_Bank_of_China"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

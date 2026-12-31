@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "9fb9791a-92fa-45b3-ac49-084117e06fcf",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Arnhold",
+    "lang": "zh",
+    "entry_name": "香港安利控股",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/zh/v3/company/company_Arnhold"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "阿恩德—卡伯格公司是1857年在华设立的洋行，在十九世纪末至二十世纪初成为推动中国商业发展的重要外商之一，业务涉及贸易、采矿、钢铁、军械及港口相关事业。1879年生于香港的哈里·爱德华·阿恩德后来出任安利公司董事长，同时担任上海业广地产公司董事长，是上海公共租界的重要人物，并管理与维克多·沙逊有关的企业。",
+    "suggested_text": "瑞记洋行（Arnhold, Karberg & Co.）于1866年9月在广州正式成立（其前身商号在粤经营可追溯至1857年），由雅各布·阿诺德等人与丹麦商人彼得·卡伯格合资创办，是十九世纪末至二十世纪初在华极具影响力的外商洋行之一，业务涉及贸易、采矿、钢铁、军械及港口航运代理。\n\n第一次世界大战期间，因英德合伙人拆伙，1917年阿诺德兄弟将其在华业务重组为安利洋行（Arnhold Brothers & Co.，后称 Arnhold & Co.）。1879年生于香港的哈里·爱德华·阿诺德后来出任安利洋行董事长，同时担任上海业广地产公司董事长，是上海公共租界的重要人物，并管理与维克多·沙逊有关的企业。",
+    "reason": "将“阿恩德—卡伯格公司”规范为历史商号“瑞记洋行”，厘清1866年成立及1917年重组为安利洋行脉络",
+    "sources": [
+      "https://zh.wikipedia.org/wiki/%E7%91%9E%E8%A8%98%E6%B4%8B%E8%A1%8C",
+      "https://en.wikipedia.org/wiki/Arnhold_Brothers"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "070d20cb-0ce7-48a0-8810-703ff410d3c3",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Bank_IBC",
+    "lang": "en",
+    "entry_name": "Imperial Bank of China",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/en/v3/company/company_Bank_IBC"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "The Imperial Bank of China was founded in Shanghai in 1897 under Sheng Xuanhuai and was the first Chinese-owned bank organized on Western banking lines. It opened offices in Guangzhou, Beijing, Tianjin, Hankou, and other cities, issued banknotes, and sought a national financial role. Andrew Wright Maitland, formerly of the Hongkong and Shanghai Banking Corporation, served as manager. Political change after 1911 led to its renaming as the Commercial Bank of China in 1913.",
+    "suggested_text": "The Imperial Bank of China was founded in Shanghai in 1897 under Sheng Xuanhuai and was the first Chinese-owned bank organized on Western banking lines. It opened offices in Guangzhou, Beijing, Tianjin, Hankou, and other cities, issued banknotes, and sought a national financial role. Andrew Wright Maitland, formerly of the Hongkong and Shanghai Banking Corporation, served as manager. Following the 1911 Revolution, the bank retained its Chinese name (Zhongguo Tongshang Yinhang) while changing its English name to the Commercial Bank of China in 1912–1913 to drop the imperial title.",
+    "reason": "Clarify only the English name changed in 1912-1913; Chinese name stayed unchanged",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Commercial_Bank_of_China",
+      "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E9%80%9A%E5%95%86%E9%93%B6%E8%A1%8C"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

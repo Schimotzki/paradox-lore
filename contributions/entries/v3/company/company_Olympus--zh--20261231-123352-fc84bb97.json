@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "fc84bb97-768f-4cc7-ab6b-4db27ece9cd8",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Olympus",
+    "lang": "zh",
+    "entry_name": "高千穗制作所",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/zh/v3/company/company_Olympus"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "高千穗制作所是日本光学厂商奥林巴斯的前身，由山下武于1919年10月12日创立，坐落于日本关东地区，初期生产显微镜与温度计，1921年注册奥林巴斯商标。",
+    "suggested_text": "高千穗制作所是日本光学厂商奥林巴斯的前身，由山下长（山下長）于1919年10月12日在东京创立，旨在实现显微镜的日本国产化。公司初期生产显微镜与体温计，1920年推出首款国产显微镜“旭号”，1921年注册奥林巴斯商标。",
+    "reason": "将创始人误译名“山下武”更正为本名“山下长”（山下長）",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/%E5%B1%B1%E4%B8%8B%E9%95%B7",
+      "https://en.wikipedia.org/wiki/Olympus_Corporation",
+      "https://zh.wikipedia.org/wiki/%E5%A5%A5%E6%9E%97%E5%B7%B4%E6%96%AF"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

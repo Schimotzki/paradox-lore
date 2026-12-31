@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "ea600bbc-046f-44a4-8ad6-1e485b8950bd",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Mazda",
+    "lang": "en",
+    "entry_name": "Tōyō Kōgyō K.K.",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/en/v3/company/company_Mazda"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "Tōyō Kōgyō K.K. traced its roots to Toyo Cork Kogyo Co., Ltd., founded on January 30, 1920, by Jujiro Matsuda in Hiroshima, Japan. Initially a cork manufacturing firm, it acquired the Abemaki Tree Cork Company before adopting the name Toyo Kogyo Co., Ltd. in 1927. The company entered vehicle production in 1931, operating across arms, tooling, and automotive sectors in the Chugoku region by the mid-1930s.",
+    "suggested_text": "Tōyō Kōgyō K.K. traced its roots to Toyo Cork Kogyo Co., Ltd., founded in Hiroshima, Japan, on January 30, 1920, to revive a struggling local cork workshop that processed bark from native abemaki (sawtooth oak) trees; Shinpachi Kaizuka served as its first president.\n\nIndustrialist Jujiro Matsuda became president in March 1921. After a devastating factory fire in late 1925, the firm pivoted toward machine tools and engineering, renaming itself Toyo Kogyo Co., Ltd. in September 1927. It entered vehicle production in 1931 with the Mazda-Go three-wheeled truck and operated across tooling, machinery, and light vehicles in the Chugoku region by the mid-1930s.",
+    "reason": "Remove fictitious Abemaki Cork Co. and fix 1920-1921 founding leadership",
+    "sources": [
+      "https://www.mazda.com/en/about/history/",
+      "https://en.wikipedia.org/wiki/Mazda"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

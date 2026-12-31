@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "6d23d723-1bcc-465c-ba35-37cf33924ce3",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Arnhold",
+    "lang": "en",
+    "entry_name": "Arnhold, Karberg & Co.",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/en/v3/company/company_Arnhold"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "Arnhold, Karberg & Co. was a trading house established in China in 1857. It became prominent among foreign merchants who contributed greatly to the development of China’s commerce in the late nineteenth and early twentieth centuries, with interests spanning trade, mining, steel, arms, and port-related business. Harry Edward Arnhold, born in Hong Kong in 1879, later served as chairman of Arnhold & Co. He was also chairman of the Shanghai Land Investment Company and a leading figure in the Shanghai International Settlement, while managing enterprises linked to Victor Sassoon.",
+    "suggested_text": "Arnhold, Karberg & Co. (known in Chinese as Ruiji Yanghang) was formally established in Canton in September 1866 by Jacob Arnhold and partners together with Danish merchant Peter Karberg, tracing its earlier commercial roots in Canton back to 1857. It became one of the most prominent foreign trading houses in late Qing and early Republican China, with interests spanning trade, mining, steel, arms, and port-related business.\n\nFollowing the wartime breakup of its British and German partnership during the First World War, the Arnhold brothers reorganized the business in 1917 as Arnhold Brothers & Co. (later Arnhold & Co.). Harry Edward Arnhold, born in Hong Kong in 1879, later served as chairman of Arnhold & Co. and the Shanghai Land Investment Company, becoming a leading figure in the Shanghai International Settlement while managing enterprises linked to Victor Sassoon.",
+    "reason": "Clarify 1866 founding (1857 roots) and 1917 reorganization as Arnhold Brothers",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Arnhold_Brothers",
+      "https://zh.wikipedia.org/wiki/%E7%91%9E%E8%A8%98%E6%B4%8B%E8%A1%8C"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}
