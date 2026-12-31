@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "8d471cdf-7682-4748-80b8-b7f3b4ec7446",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Chongqing",
+    "lang": "en",
+    "entry_name": "Chongqing Iron and Steel Company",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/en/v3/company/company_Chongqing"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "Founded in 1890 in Wuhan during the Qing dynasty by Zhang Zhidong, the Hanyang Iron Plant was an early modern Chinese iron and steel works. It operated together with the Daye Iron Mine, supplying pig iron and steel for Railways, arsenals, and industrial construction. Through the early twentieth century it expanded smelting and rolling capacity, becoming a flagship enterprise of China's early industrialization. By 1936 it remained a major center of ferrous metallurgy in central China.",
+    "suggested_text": "Founded in 1890 in Hanyang, Hubei, by Zhang Zhidong and beginning operations in 1894, the Hanyang Ironworks was China's earliest major modern iron and steel enterprise. Placed under Sheng Xuanhuai's management in 1896, it merged with the Daye Iron Mine and Pingxiang Colliery in 1908 to form the Hanyeping Coal and Iron Company, supplying rails and pig iron for railways and arsenals.\n\nAfter the First World War, falling steel prices, civil conflict, and heavy Japanese loans plunged the enterprise into severe losses. Steelmaking ceased at the end of 1921, its blast furnaces shut down in 1924, and smelting across Hanyeping halted by 1925. By 1936, the Hanyang works remained idle after more than a decade of suspension.",
+    "reason": "Fix 1936 active-production error; add Hanyeping merger and 1924-1925 shutdown",
+    "sources": [
+      "https://zh.wikipedia.org/wiki/%E6%B1%89%E9%98%B3%E9%93%81%E5%8E%82",
+      "https://zh.wikipedia.org/wiki/%E6%B1%89%E5%86%B6%E8%90%8D%E5%85%AC%E5%8F%B8"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}

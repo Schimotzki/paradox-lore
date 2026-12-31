@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "61a90b64-a0c2-4b71-a239-ea5186c023ae",
+  "created_at": "2026-12-31T12:33:52Z",
+  "entry": {
+    "game": "v3",
+    "kind": "company",
+    "entry_id": "company_Kawasaki",
+    "lang": "en",
+    "entry_name": "Kawasaki Jūkōgyō Kabushiki-gaisha",
+    "mod_id": "3845677160",
+    "mod_repo": "v3-descriptions-expanded",
+    "mod_version": "1.8.1",
+    "wiki_url": "https://lore.wangyufeng.org/en/v3/company/company_Kawasaki"
+  },
+  "change": {
+    "category": "correction",
+    "original_text": "Kawasaki Heavy Industries, formally Kawasaki Jūkōgyō Kabushiki-gaisha, was a Japanese heavy industrial manufacturer named after its founder, Shōzō Kawasaki. Headquartered in Tokyo, it built ships, rolling stock, heavy machinery, Engines, and industrial equipment, and operated major Shipyards connected with Japan’s railway and naval expansion. During the early twentieth century it formed the core of the Kobe Kawasaki zaibatsu, an industrial combine grouping related steel, shipping, and shipbuilding interests.",
+    "suggested_text": "Kawasaki Dockyard Co., Ltd. (later renamed Kawasaki Heavy Industries, or Kawasaki Jūkōgyō Kabushiki-gaisha, in 1939) was a Japanese heavy industrial manufacturer named after its founder, Shōzō Kawasaki. After opening the Kawasaki Tsukiji Shipyard in Tokyo in 1878, Kawasaki shifted his main operations to Kobe, where the firm was incorporated in 1896 under its first president, Kōjirō Matsukata. Headquartered in Kobe throughout the pre-1936 era, it built ships, rolling stock, heavy machinery, engines, and industrial equipment, forming the core of the Kobe Kawasaki zaibatsu.",
+    "reason": "Fix pre-1936 HQ from Tokyo to Kobe and note 1896 Kawasaki Dockyard founding",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Kawasaki_Heavy_Industries",
+      "https://zh.wikipedia.org/wiki/%E5%B7%9D%E5%B4%8E%E9%87%8D%E5%B7%A5%E4%B8%9A"
+    ]
+  },
+  "credit": {
+    "consent": true,
+    "display_name": "Schimotzki",
+    "platform": "github",
+    "profile_url": "https://github.com/Schimotzki"
+  },
+  "meta": {
+    "submitted_via": "ai-agent-pr"
+  }
+}
